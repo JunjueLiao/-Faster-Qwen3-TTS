@@ -34,19 +34,6 @@ These are cumulative development measurements against a frozen **1,125.0 ms** re
 
 The final change saved 11.0 ms on top of round 29. It removes an intermediate write and accumulation during backward. The selected switches and their implementation are available for inspection. [Round 30 configuration](rba/switches/round30-direct-norm-gradients.json) · [Normalization weight gradient kernel](qwen_tts/core/models/norm_weight_gradient.py) · [Linear gradient accumulation](qwen_tts/core/models/graph_linear.py)
 
-## Comparison with SGLang-Omni
-
-We found **four concrete implementation parallels** in SGLang-Omni's Qwen3-TTS inference code at commit `4aa4086`. Two apply CUDA graph replay to different model components. The comparison below identifies shared techniques. It does not estimate a fraction of our speedup or compare runtime between training and serving.
-
-| Technique | This training implementation | SGLang-Omni source at the inspected revision |
-| --- | --- | --- |
-| Predictor graph replay | Captures the predictor backbone's forward and backward passes for selected frame capacities. [Training predictor](qwen_tts/core/models/modeling_qwen3_tts.py#L1158) | Captures the per-token decode chain by batch bucket and sampling signature, then copies inputs into persistent buffers for replay. [PredictorDecodeGraph](https://github.com/sgl-project/sglang-omni/blob/4aa4086b8c5a5a0fea864caeccc0a6a89ac16860/sglang_omni/models/qwen3_tts/sglang_model.py#L246-L315) |
-| Speaker encoder graph replay | Recomputes the detached speaker embedding using a captured graph for a matching input shape. [Training speaker encoder](qwen_tts/core/models/modeling_qwen3_tts.py#L385) | Copies mel frames into a bucket's static input, replays the graph and clones the embedding. [Speaker encoder runner](https://github.com/sgl-project/sglang-omni/blob/4aa4086b8c5a5a0fea864caeccc0a6a89ac16860/sglang_omni/models/qwen3_tts/speaker_encoder_cuda_graph.py#L325-L333) |
-| Combined Q/K/V projection | Packs three weights for one linear projection and routes gradients back to the original parameters. [Packed projection](qwen_tts/core/models/packed_qkv.py) | Calls one QKV projection on predictor hidden states and splits the output into query, key and value. [Predictor attention](https://github.com/sgl-project/sglang-omni/blob/4aa4086b8c5a5a0fea864caeccc0a6a89ac16860/sglang_omni/models/qwen3_tts/sglang_model.py#L2435-L2441) |
-| Fused Q/K normalization and rotary embeddings | A Triton training operation combines the transforms and supports backward on the A100. [Training operation](qwen_tts/core/models/fused_qk_norm_rotary.py) | The SM90 CuTeDSL pre-attention kernel normalizes Q/K channels, applies the learned scales and rotates the result in the same kernel. This source is specific to that backend. [SM90 pre-attention kernel](https://github.com/sgl-project/sglang-omni/blob/4aa4086b8c5a5a0fea864caeccc0a6a89ac16860/sglang_omni/models/qwen3_tts/cutedsl/sm90/pre_attention.py#L390-L442) |
-
-Our optimizer update, backward graph capture and direct accumulation of parameter gradients address work specific to training. The large round 7 timing change measures the talker training graph on top of the round 6 stack. Measuring how much of the final speedup comes from any chosen subset would require rerunning that subset with controlled switches.
-
 ## Reproduce
 
 Follow the asset and environment setup in the reproduction guide. With the original assets prepared, run the following from this checkout. The runner verifies the judge manifest, checks out the measured reference and candidate, runs the paired judge and checks checkpoint reload. [Reproduction guide](rba/REPRODUCE.md)
