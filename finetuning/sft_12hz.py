@@ -116,16 +116,18 @@ def train():
                     codec_i_embedding = codec_i_embedding * codec_mask.unsqueeze(-1)
                     input_embeddings = input_embeddings + codec_i_embedding
 
+                only_final_state = os.getenv("QWEN_TTS_LAST_HIDDEN_STATE") == "1"
                 outputs = model.talker(
                     inputs_embeds=input_embeddings[:, :-1, :],
                     attention_mask=attention_mask[:, :-1],
                     labels=codec_0_labels[:, 1:],
-                    output_hidden_states=True,
+                    output_hidden_states=not only_final_state,
+                    return_last_hidden_state=only_final_state,
                     use_cache=False if model.talker.model.training_graph_tokens else None,
                     attention_mask_is_right_padded=prepare_masks,
                 )
 
-                hidden_states = outputs.hidden_states[0][-1]
+                hidden_states = outputs.last_hidden_state if only_final_state else outputs.hidden_states[0][-1]
                 if prepare_masks:
                     talker_hidden_states = hidden_states.flatten(0, 1).index_select(0, hidden_indices)
                     talker_codec_ids = codec_ids.flatten(0, 1).index_select(0, codec_indices)

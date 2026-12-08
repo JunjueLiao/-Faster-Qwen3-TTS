@@ -1132,7 +1132,8 @@ class Qwen3TTSTalkerCodePredictorModel(Qwen3TTSPreTrainedModel):
 
             graphs = {}
             workspace = GraphWorkspace(params) if len(self.finetune_graph_frames) > 1 else None
-            for size in self.finetune_graph_frames:
+            # Give the shared pool the largest scratch layout first.
+            for size in reversed(self.finetune_graph_frames):
                 example = torch.zeros(
                     (size, *inputs_embeds.shape[1:]), device=inputs_embeds.device,
                     dtype=inputs_embeds.dtype, requires_grad=True,
@@ -1464,6 +1465,7 @@ class Qwen3TTSTalkerOutputWithPast(ModelOutput):
     generation_step: Optional[int] = None
     trailing_text_hidden: Optional[torch.FloatTensor] = None
     tts_pad_embed: Optional[torch.FloatTensor] = None
+    last_hidden_state: Optional[torch.FloatTensor] = None
 
 
 class Qwen3TTSTalkerDecoderLayer(GradientCheckpointingLayer):
@@ -1563,6 +1565,7 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         self.fuse_training_rotary = os.getenv("QWEN_TTS_FUSED_ROTARY") == "1"
         self.training_graph_tokens = graph_capacities("QWEN_TTS_TALKER_GRAPH_TOKENS")
         self._training_decoder_graphs = {}
+        self._training_graph_output_all = None
         self.codec_embedding = nn.Embedding(config.vocab_size, config.hidden_size)
         self.text_embedding = nn.Embedding(config.text_vocab_size, config.text_hidden_size)
 
@@ -1675,14 +1678,18 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
 
         if (
             self.training_graph_tokens and not use_cache and is_prefill
-            and output_hidden_states and padding_queries is not None and position_embeddings[0].ndim == 3
+            and padding_queries is not None and position_embeddings[0].ndim == 3
             and hidden_states.shape[1] <= self.training_graph_tokens[-1] and hidden_states.dtype == torch.bfloat16
             and hidden_states.requires_grad and torch.is_grad_enabled() and not torch.is_autocast_enabled()
             and not self.gradient_checkpointing and not torch.distributed.is_initialized()
         ):
-            states = self._graphed_decoder_hidden_states(hidden_states, position_embeddings, padding_queries)
+            states = self._graphed_decoder_hidden_states(
+                hidden_states, position_embeddings, padding_queries, output_hidden_states,
+            )
             if states is not None:
-                return BaseModelOutputWithPast(last_hidden_state=states[-1], hidden_states=states)
+                return BaseModelOutputWithPast(
+                    last_hidden_state=states[-1], hidden_states=states if output_hidden_states else None,
+                )
 
         hidden_states, all_hidden_states, all_self_attns = self._decode_layers(
             hidden_states, causal_mask=causal_mask, text_position_ids=text_position_ids,
@@ -1736,7 +1743,9 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
 
         return hidden_states, all_hidden_states, all_self_attns
 
-    def _graphed_decoder_hidden_states(self, hidden_states, position_embeddings, padding_queries):
+    def _graphed_decoder_hidden_states(self, hidden_states, position_embeddings, padding_queries, output_all):
+        if self._training_decoder_graphs and self._training_graph_output_all != output_all:
+            return None
         params = tuple(self.layers.parameters()) + tuple(self.norm.parameters())
         if not all(parameter.requires_grad and parameter.dtype == hidden_states.dtype for parameter in params):
             return None
@@ -1746,16 +1755,16 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         if not self._training_decoder_graphs:
             device = hidden_states.device
             def run_decoder(embeds, cos, sin, padding, *_parameters):
-                _, states, _ = self._decode_layers(
+                final, states, _ = self._decode_layers(
                     embeds, causal_mask=None, text_position_ids=None, past_key_values=None,
-                    output_attentions=False, output_hidden_states=True, use_cache=False, cache_position=None,
+                    output_attentions=False, output_hidden_states=output_all, use_cache=False, cache_position=None,
                     position_embeddings=(cos, sin), padding_queries=padding, flash_attn_kwargs={},
                 )
-                return states
+                return states if output_all else (final,)
 
             graphs = {}
             workspace = GraphWorkspace(params) if len(self.training_graph_tokens) > 1 else None
-            for size in self.training_graph_tokens:
+            for size in reversed(self.training_graph_tokens):
                 example = torch.zeros(
                     (batch, size, width), device=device, dtype=hidden_states.dtype, requires_grad=True,
                 )
@@ -1766,6 +1775,7 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
                     run_decoder, (example, static_cos, static_sin, static_padding), params, workspace=workspace,
                 )
             self._training_decoder_graphs = graphs
+            self._training_graph_output_all = output_all
 
         extra = capacity - length
         graph_inputs = (
@@ -1873,6 +1883,7 @@ class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, 
         subtalker_top_k=None,
         subtalker_temperature=None,
         attention_mask_is_right_padded=False,
+        return_last_hidden_state=False,
         **kwargs,
     ) -> CausalLMOutputWithPast:
         r"""
@@ -1962,6 +1973,7 @@ class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, 
             generation_step=generation_step + 1,
             trailing_text_hidden=trailing_text_hidden,
             tts_pad_embed=tts_pad_embed,
+            last_hidden_state=hidden_states if return_last_hidden_state else None,
         )
 
     def get_rope_index(
