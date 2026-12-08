@@ -189,7 +189,25 @@ def train():
                 optimizer.step()
                 optimizer.zero_grad()
 
-            if step % 10 == 0:
+            if os.getenv("QWEN_TTS_ASYNC_LOSS_LOG") == "1" and loss.is_cuda:
+                if epoch == 0 and step == 0:
+                    from collections import deque
+
+                    pending_losses = deque()
+                if step % 10 == 0:
+                    host_loss = torch.empty_like(loss, device="cpu", pin_memory=True)
+                    host_loss.copy_(loss.detach(), non_blocking=True)
+                    ready = torch.cuda.Event()
+                    ready.record(torch.cuda.current_stream(loss.device))
+                    pending_losses.append((epoch, step, host_loss, ready))
+
+                flush = accelerator.gradient_state.end_of_dataloader
+                while pending_losses and (flush or pending_losses[0][3].query()):
+                    logged_epoch, logged_step, host_loss, ready = pending_losses.popleft()
+                    if flush:
+                        ready.synchronize()
+                    accelerator.print(f"Epoch {logged_epoch} | Step {logged_step} | Loss: {host_loss.item():.4f}")
+            elif step % 10 == 0:
                 accelerator.print(f"Epoch {epoch} | Step {step} | Loss: {loss.item():.4f}")
 
         if accelerator.is_main_process:
