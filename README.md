@@ -36,10 +36,9 @@ The final change saved 11.0 ms on top of round 29. It removes an intermediate wr
 
 ## Reproduce
 
-Follow the asset and environment setup in the reproduction guide. With the original assets prepared, run the following from this checkout. The runner verifies the judge manifest, checks out the measured reference and candidate, runs the paired judge and checks checkpoint reload. [Reproduction guide](rba/REPRODUCE.md)
+The guide mounts a host directory of your choice into a GPU container, prepares the pinned assets, and runs the paired judge and checkpoint reload. Once the assets are ready, run the following inside that container. [Environment setup and reproduction commands](rba/REPRODUCE.md)
 
 ```bash
-export ASSETS=/home/minic/rba/work/rba_runs/qwen3-tts/assets
 bash rba/reproduce.sh
 ```
 
