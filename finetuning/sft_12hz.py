@@ -96,6 +96,13 @@ def train():
                     codec_indices = frame_batch * sequence_length + frame_position
                     hidden_indices = frame_batch * (sequence_length - 1) + frame_position
 
+                packed_attention = None
+                if prepare_masks and model.talker.model.packed_training_graph_tokens:
+                    query_mask = attention_mask[:, :-1]
+                    query_indices = query_mask.flatten().nonzero().flatten()
+                    ends = query_mask.sum(dim=1, dtype=torch.int32).cumsum(dim=0, dtype=torch.int32)
+                    packed_attention = query_indices, torch.cat((ends.new_zeros(1), ends))
+
                 speaker_context = torch.no_grad() if os.getenv("QWEN_TTS_SPEAKER_GRAPH") == "1" else nullcontext()
                 with speaker_context:
                     speaker_embedding = model.speaker_encoder(ref_mels.to(model.device).to(model.dtype)).detach()
@@ -123,8 +130,9 @@ def train():
                     labels=codec_0_labels[:, 1:],
                     output_hidden_states=not only_final_state,
                     return_last_hidden_state=only_final_state,
-                    use_cache=False if model.talker.model.training_graph_tokens else None,
+                    use_cache=False if model.talker.model.training_graph_tokens or packed_attention is not None else None,
                     attention_mask_is_right_padded=prepare_masks,
+                    packed_attention=packed_attention,
                 )
 
                 hidden_states = outputs.last_hidden_state if only_final_state else outputs.hidden_states[0][-1]

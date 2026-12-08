@@ -1564,7 +1564,9 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         self.dense_training_attention = os.getenv("QWEN_TTS_DENSE_TRAIN_ATTENTION") == "1"
         self.fuse_training_rotary = os.getenv("QWEN_TTS_FUSED_ROTARY") == "1"
         self.training_graph_tokens = graph_capacities("QWEN_TTS_TALKER_GRAPH_TOKENS")
+        self.packed_training_graph_tokens = graph_capacities("QWEN_TTS_PACKED_TALKER_TOKENS")
         self._training_decoder_graphs = {}
+        self._packed_decoder_graphs = {}
         self._training_graph_output_all = None
         self.codec_embedding = nn.Embedding(config.vocab_size, config.hidden_size)
         self.text_embedding = nn.Embedding(config.text_vocab_size, config.text_hidden_size)
@@ -1594,6 +1596,7 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         output_hidden_states: Optional[bool] = None,
         cache_position: Optional[torch.LongTensor] = None,
         attention_mask_is_right_padded: bool = False,
+        packed_attention: Optional[tuple[torch.Tensor, torch.Tensor]] = None,
         **flash_attn_kwargs: Unpack[FlashAttentionKwargs],
     ) -> BaseModelOutputWithPast:
         output_attentions = output_attentions if output_attentions is not None else self.config.output_attentions
@@ -1676,20 +1679,26 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
                 *position_embeddings, self.config.rope_scaling["mrope_section"], self.config.rope_scaling["interleaved"],
             )
 
-        if (
-            self.training_graph_tokens and not use_cache and is_prefill
-            and padding_queries is not None and position_embeddings[0].ndim == 3
-            and hidden_states.shape[1] <= self.training_graph_tokens[-1] and hidden_states.dtype == torch.bfloat16
+        can_graph = (
+            not use_cache and is_prefill and padding_queries is not None and position_embeddings[0].ndim == 3
+            and hidden_states.dtype == torch.bfloat16
             and hidden_states.requires_grad and torch.is_grad_enabled() and not torch.is_autocast_enabled()
             and not self.gradient_checkpointing and not torch.distributed.is_initialized()
-        ):
-            states = self._graphed_decoder_hidden_states(
-                hidden_states, position_embeddings, padding_queries, output_hidden_states,
-            )
-            if states is not None:
-                return BaseModelOutputWithPast(
-                    last_hidden_state=states[-1], hidden_states=states if output_hidden_states else None,
+        )
+        if can_graph:
+            if self.packed_training_graph_tokens:
+                if packed_attention is not None and not output_hidden_states:
+                    packed_output = self._graphed_packed_decoder(hidden_states, position_embeddings, *packed_attention)
+                    if packed_output is not None:
+                        return BaseModelOutputWithPast(last_hidden_state=packed_output)
+            elif self.training_graph_tokens and hidden_states.shape[1] <= self.training_graph_tokens[-1]:
+                states = self._graphed_decoder_hidden_states(
+                    hidden_states, position_embeddings, padding_queries, output_hidden_states,
                 )
+                if states is not None:
+                    return BaseModelOutputWithPast(
+                        last_hidden_state=states[-1], hidden_states=states if output_hidden_states else None,
+                    )
 
         hidden_states, all_hidden_states, all_self_attns = self._decode_layers(
             hidden_states, causal_mask=causal_mask, text_position_ids=text_position_ids,
@@ -1789,6 +1798,63 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
             return tuple(state[:, :length].clone() for state in states)
         return None
 
+    def _graphed_packed_decoder(self, hidden_states, position_embeddings, indices, offsets):
+        batch, length, width = hidden_states.shape
+        sizes = self.packed_training_graph_tokens
+        max_length = self.training_graph_tokens[-1] if self.training_graph_tokens else sizes[-1]
+        count = indices.numel()
+        if not 0 < count <= sizes[-1] or length > max_length or sizes[-1] > (batch + 1) * max_length:
+            return None
+        capacity = next(size for size in sizes if count <= size)
+        if capacity - count > max_length or offsets.shape != (batch + 1,):
+            return None
+
+        params = tuple(self.layers.parameters()) + tuple(self.norm.parameters())
+        if not all(parameter.requires_grad and parameter.dtype == hidden_states.dtype for parameter in params):
+            return None
+        cos, sin = position_embeddings
+        if not self._packed_decoder_graphs:
+            device, dtype = hidden_states.device, hidden_states.dtype
+
+            def decode_packed(embeds, cos, sin, cu_seqlens, *_parameters):
+                attention = {
+                    "cu_seq_lens_q": cu_seqlens,
+                    "cu_seq_lens_k": cu_seqlens,
+                    "max_length_q": max_length,
+                    "max_length_k": max_length,
+                }
+                final, _, _ = self._decode_layers(
+                    embeds, causal_mask=None, text_position_ids=None, past_key_values=None,
+                    output_attentions=False, output_hidden_states=False, use_cache=False, cache_position=None,
+                    position_embeddings=(cos, sin), padding_queries=None, flash_attn_kwargs=attention,
+                )
+                return final
+
+            graphs = {}
+            workspace = GraphWorkspace(params) if len(sizes) > 1 else None
+            for size in reversed(sizes):
+                example = torch.zeros((1, size, width), device=device, dtype=dtype, requires_grad=True)
+                sample_cos = torch.ones((1, size, cos.shape[-1]), device=device, dtype=cos.dtype)
+                sample_sin = torch.zeros_like(sample_cos)
+                sample_offsets = torch.arange(batch + 2, dtype=torch.int32, device=device) * size // (batch + 1)
+                graphs[size] = TrainingGraph(
+                    decode_packed, (example, sample_cos, sample_sin, sample_offsets), params, workspace=workspace,
+                )
+            self._packed_decoder_graphs = graphs
+
+        def pack(tensor, fill=0):
+            values = tensor.flatten(0, 1).index_select(0, indices).unsqueeze(0)
+            return F.pad(values, (0, 0, 0, capacity - count), value=fill)
+
+        # Any extra graph capacity forms an independent dummy sequence.
+        result = self._packed_decoder_graphs[capacity].replay(
+            (pack(hidden_states), pack(cos, 1), pack(sin), F.pad(offsets, (0, 1), value=capacity)), params,
+        )
+        if result is None:
+            return None
+        restored = torch.zeros_like(hidden_states, memory_format=torch.contiguous_format).flatten(0, 1)
+        return restored.index_copy_(0, indices, result[0, :count]).view_as(hidden_states)
+
 
 class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, GenerationMixin):
     _tied_weights_keys = ["lm_head.weight"]
@@ -1884,6 +1950,7 @@ class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, 
         subtalker_temperature=None,
         attention_mask_is_right_padded=False,
         return_last_hidden_state=False,
+        packed_attention=None,
         **kwargs,
     ) -> CausalLMOutputWithPast:
         r"""
@@ -1952,6 +2019,7 @@ class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, 
             output_hidden_states=output_hidden_states,
             cache_position=cache_position,
             attention_mask_is_right_padded=attention_mask_is_right_padded,
+            packed_attention=packed_attention,
             **kwargs,
         )
 
