@@ -601,8 +601,18 @@ class Qwen3TTSRMSNorm(nn.Module):
         super().__init__()
         self.weight = nn.Parameter(torch.ones(hidden_size))
         self.variance_epsilon = eps
+        self.fuse_training_norm = os.getenv("QWEN_TTS_FUSED_RMS_NORM") == "1"
 
     def forward(self, hidden_states):
+        if (
+            self.fuse_training_norm and self.training and hidden_states.is_cuda
+            and hidden_states.dtype == self.weight.dtype == torch.bfloat16
+            and hidden_states.shape[-1] in (128, 1024, 2048)
+            and hidden_states.numel() > 0 and hidden_states.is_contiguous() and self.weight.is_contiguous()
+        ):
+            from .fused_rms_norm import FusedRMSNorm
+
+            return FusedRMSNorm.apply(hidden_states, self.weight, self.variance_epsilon)
         input_dtype = hidden_states.dtype
         hidden_states = hidden_states.to(torch.float32)
         variance = hidden_states.pow(2).mean(-1, keepdim=True)
