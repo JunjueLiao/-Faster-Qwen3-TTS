@@ -7,7 +7,7 @@
 | Reference | 1.0993 | 1.0000× |
 | Optimized | 0.2127 | **5.1683×** |
 
-The judge timed reference → candidate → reference with BF16, batch size 2, gradient accumulation 4 and learning rate 2e-5. Codex (gpt-6.2-sol) optimized the training entry point against reference commit `ca60c1b`. The judged candidate is `0aac983e682cdf2dc654a0b1f79b772ff7edd753`. [Final measurement and configuration](rba/runs/final/check.json)
+The judge timed reference → candidate → reference with BF16, batch size 2, gradient accumulation 4 and learning rate 2e-5. Codex optimized the training entry point against reference commit `ca60c1b`. The judged candidate is `0aac983e682cdf2dc654a0b1f79b772ff7edd753`. The submitter reports that the API platform listed `gpt-6.2-astra` for the run. The local Codex session recorded the model label `gpt-6.2-sol`. [Final measurement and configuration](rba/runs/final/check.json)
 
 ## Statistical validation
 
