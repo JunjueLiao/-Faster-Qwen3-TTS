@@ -20,27 +20,83 @@ class GraphWorkspace:
     """Allow mutually exclusive graph shapes to reuse weight-gradient storage."""
 
     def __init__(self, parameters):
+        self.parameters = parameters
+        self.accumulate = (
+            os.getenv("QWEN_TTS_ACCUMULATE_IN_GRAPHS") == "1"
+            and all(p.dtype == torch.bfloat16 and p.is_contiguous() for p in parameters)
+        )
         with torch.cuda.device(parameters[0].device):
             self.pool = torch.cuda.graph_pool_handle()
             self.stream = torch.cuda.current_stream()
             self.gradients = tuple(torch.empty_like(parameter) for parameter in parameters)
+            self.flags = torch.zeros(len(parameters), dtype=torch.uint8, device=parameters[0].device) if self.accumulate else None
         self.busy = False
+        self.accumulation_active = False
 
     @contextmanager
     def redirect_gradients(self, parameters):
-        def into(buffer):
+        if self.accumulate:
+            from .fused_graph_accumulation import store_gradient
+
+        def into(buffer, index):
             def save(gradient):
+                if self.accumulate:
+                    return store_gradient(buffer, gradient, self.flags, index)
                 return buffer.copy_(gradient)
             return save
 
         handles = [
-            parameter.register_hook(into(buffer)) for parameter, buffer in zip(parameters, self.gradients)
+            parameter.register_hook(into(buffer, index))
+            for index, (parameter, buffer) in enumerate(zip(parameters, self.gradients))
         ]
         try:
             yield
         finally:
             for handle in handles:
                 handle.remove()
+
+    def prepare_backward(self):
+        previous = [parameter.grad for parameter in self.parameters]
+        self.accumulation_active = torch.autograd._is_checkpoint_valid() and not any(
+            p._backward_hooks or p._post_accumulate_grad_hooks
+            or (g is not None and g.layout != torch.strided)
+            for p, g in zip(self.parameters, previous)
+        )
+        if not self.accumulation_active:
+            # A gradient query must leave any earlier accumulated gradients alone.
+            for parameter, gradient, buffer in zip(self.parameters, previous, self.gradients):
+                if gradient is not None and gradient.layout == torch.strided and gradient.data_ptr() == buffer.data_ptr():
+                    parameter.grad = gradient.clone()
+            self.flags.zero_()
+            return
+
+        existing = [gradient is not None for gradient in previous]
+        buffers, sources = [], []
+        for gradient, buffer in zip(previous, self.gradients):
+            if gradient is not None and gradient.data_ptr() != buffer.data_ptr():
+                buffers.append(buffer)
+                sources.append(gradient)
+        if buffers:
+            torch._foreach_copy_(buffers, sources)
+        if all(existing):
+            self.flags.fill_(1)
+        elif any(existing):
+            flags = torch.tensor(existing, dtype=self.flags.dtype, pin_memory=True)
+            self.flags.copy_(flags, non_blocking=True)
+        else:
+            self.flags.zero_()
+
+
+class _PrepareGraphGradients(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, workspace, *outputs):
+        ctx.workspace = workspace
+        return outputs
+
+    @staticmethod
+    def backward(ctx, *grads):
+        ctx.workspace.prepare_backward()
+        return None, *grads
 
 
 class _CopyGraphGradients(torch.autograd.Function):
@@ -54,15 +110,26 @@ class _CopyGraphGradients(torch.autograd.Function):
 
     @staticmethod
     def backward(ctx, *grads):
-        # The graph returns fixed buffers. Autograd may otherwise install one
-        # directly as a parameter gradient and overwrite it on the next replay.
+        graph = ctx.graph
+        parameter_slots = ()
+        if getattr(graph, "accumulation_active", False):
+            count = len(graph.parameters)
+            input_grads, parameter_grads = grads[:-count], grads[-count:]
+            for parameter, gradient in zip(graph.parameters, parameter_grads):
+                if gradient is not None:
+                    parameter.grad = gradient
+            parameter_slots = (None,) * count
+            graph.accumulation_active = False
+            grads = input_grads
+
+        # Other gradients must be independent of the buffers used on replay.
         copies = tuple(torch.empty_like(grad) if grad is not None else None for grad in grads)
         destinations = [copy for copy in copies if copy is not None]
         sources = [grad for grad in grads if grad is not None]
         if destinations:
             torch._foreach_copy_(destinations, sources)
-        ctx.graph.busy = False
-        return (None, *copies)
+        graph.busy = False
+        return (None, *copies, *parameter_slots)
 
 
 class TrainingGraph:
@@ -100,4 +167,9 @@ class TrainingGraph:
         ):
             return None
         owner.busy = True
-        return self.callable(*_CopyGraphGradients.apply(owner, *inputs, *parameters))
+        output = self.callable(*_CopyGraphGradients.apply(owner, *inputs, *parameters))
+        if self.workspace is not None and self.workspace.accumulate:
+            if isinstance(output, torch.Tensor):
+                return _PrepareGraphGradients.apply(owner, output)[0]
+            return _PrepareGraphGradients.apply(owner, *output)
+        return output
