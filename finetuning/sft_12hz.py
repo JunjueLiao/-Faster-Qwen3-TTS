@@ -76,6 +76,13 @@ def train():
                 if os.getenv("QWEN_TTS_NONBLOCKING_BATCHES") == "1" and hasattr(train_dataloader, "_non_blocking"):
                     # DataLoaderShard prepares the next host batch after enqueuing this transfer.
                     train_dataloader._non_blocking = True
+                if os.getenv("QWEN_TTS_PACK_QKV") == "1" and accelerator.num_processes == 1:
+                    from qwen_tts.core.models.modeling_qwen3_tts import Qwen3TTSAttention, Qwen3TTSTalkerAttention
+                    from qwen_tts.core.models.packed_qkv import pack_qkv_weights
+
+                    for module in model.modules():
+                        if isinstance(module, (Qwen3TTSAttention, Qwen3TTSTalkerAttention)):
+                            pack_qkv_weights(module)
 
             with accelerator.accumulate(model):
 

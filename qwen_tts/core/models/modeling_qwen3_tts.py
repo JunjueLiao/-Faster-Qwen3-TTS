@@ -785,6 +785,26 @@ def _apply_training_rotary(q, k, cos, sin):
     return apply_rotary_pos_emb(q, k, cos, sin)
 
 
+def _attention_qkv(attention, hidden_states):
+    shape = (*hidden_states.shape[:-1], -1, attention.head_dim)
+    if attention.training and getattr(attention, "_sft_packed_qkv", None):
+        from .packed_qkv import packed_qkv_projection
+
+        packed = packed_qkv_projection(attention, hidden_states)
+        if packed is not None:
+            query, key, value = packed
+            return (
+                attention.q_norm(query.contiguous().view(shape)).transpose(1, 2),
+                attention.k_norm(key.contiguous().view(shape)).transpose(1, 2),
+                value.view(shape).transpose(1, 2),
+            )
+    return (
+        attention.q_norm(attention.q_proj(hidden_states).view(shape)).transpose(1, 2),
+        attention.k_norm(attention.k_proj(hidden_states).view(shape)).transpose(1, 2),
+        attention.v_proj(hidden_states).view(shape).transpose(1, 2),
+    )
+
+
 class Qwen3TTSTalkerAttention(nn.Module):
     """Multi-headed attention from 'Attention Is All You Need' paper"""
 
@@ -831,11 +851,7 @@ class Qwen3TTSTalkerAttention(nn.Module):
         **kwargs: Unpack[FlashAttentionKwargs],
     ) -> tuple[torch.Tensor, Optional[torch.Tensor], Optional[tuple[torch.Tensor]]]:
         input_shape = hidden_states.shape[:-1]
-        hidden_shape = (*input_shape, -1, self.head_dim)
-
-        query_states = self.q_norm(self.q_proj(hidden_states).view(hidden_shape)).transpose(1, 2)
-        key_states = self.k_norm(self.k_proj(hidden_states).view(hidden_shape)).transpose(1, 2)
-        value_states = self.v_proj(hidden_states).view(hidden_shape).transpose(1, 2)
+        query_states, key_states, value_states = _attention_qkv(self, hidden_states)
 
         cos, sin = position_embeddings
         if self.training and self.fuse_training_rotary and cos.ndim == 3:
@@ -996,11 +1012,7 @@ class Qwen3TTSAttention(nn.Module):
         **kwargs: Unpack[FlashAttentionKwargs],
     ) -> tuple[torch.Tensor, Optional[torch.Tensor], Optional[tuple[torch.Tensor]]]:
         input_shape = hidden_states.shape[:-1]
-        hidden_shape = (*input_shape, -1, self.head_dim)
-
-        query_states = self.q_norm(self.q_proj(hidden_states).view(hidden_shape)).transpose(1, 2)
-        key_states = self.k_norm(self.k_proj(hidden_states).view(hidden_shape)).transpose(1, 2)
-        value_states = self.v_proj(hidden_states).view(hidden_shape).transpose(1, 2)
+        query_states, key_states, value_states = _attention_qkv(self, hidden_states)
 
         cos, sin = position_embeddings
         if self.fuse_training_rotary and self.training:
