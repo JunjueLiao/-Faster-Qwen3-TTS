@@ -72,6 +72,9 @@ def train():
                 if os.getenv("QWEN_TTS_FUSED_ADAMW") == "1":
                     for group in optimizer.param_groups:
                         group["fused"] = True
+                if os.getenv("QWEN_TTS_NONBLOCKING_BATCHES") == "1" and hasattr(train_dataloader, "_non_blocking"):
+                    # DataLoaderShard prepares the next host batch after enqueuing this transfer.
+                    train_dataloader._non_blocking = True
 
             with accelerator.accumulate(model):
 
