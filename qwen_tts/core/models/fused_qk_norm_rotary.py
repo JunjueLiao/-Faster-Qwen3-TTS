@@ -4,6 +4,9 @@ import torch
 import triton
 import triton.language as tl
 
+from .graph_linear import gradient_destination
+from .norm_weight_gradient import reduce_norm_weight
+
 
 @triton.jit
 def _bf16(value):
@@ -102,6 +105,7 @@ class FusedQKNormRotary(torch.autograd.Function):
         _launch(query, key, q_weight, k_weight, cos, sin, rstd, out_query, out_key, eps)
         ctx.save_for_backward(query, key, q_weight, k_weight, cos, sin, rstd)
         ctx.eps = eps
+        ctx.gradients = (gradient_destination(q_weight), gradient_destination(k_weight))
         return out_query, out_key
 
     @staticmethod
@@ -117,6 +121,10 @@ class FusedQKNormRotary(torch.autograd.Function):
             query, key, q_weight, k_weight, cos, sin, rstd, d_query, d_key, ctx.eps,
             grad=(grad_query.contiguous(), grad_key.contiguous()), partial=partial,
         )
-        d_q_weight = partial[:q_blocks].sum(dim=0).to(q_weight.dtype)
-        d_k_weight = partial[q_blocks:].sum(dim=0).to(k_weight.dtype)
+        q_destination, k_destination = ctx.gradients
+        if q_destination is not None and k_destination is not None:
+            d_q_weight, d_k_weight = reduce_norm_weight(partial, q_destination, k_destination, q_blocks)
+        else:
+            d_q_weight = partial[:q_blocks].sum(dim=0).to(q_weight.dtype)
+            d_k_weight = partial[q_blocks:].sum(dim=0).to(k_weight.dtype)
         return d_query, d_key, d_q_weight, d_k_weight, None, None, None

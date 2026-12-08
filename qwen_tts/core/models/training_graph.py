@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 import torch
 
-from .graph_linear import graph_linear_destinations
+from .graph_linear import graph_gradient_destinations
 
 
 def graph_capacities(variable):
@@ -28,6 +28,7 @@ class GraphWorkspace:
             and all(p.dtype == torch.bfloat16 and p.is_contiguous() for p in parameters)
         )
         self.direct_linear_gradients = self.accumulate and os.getenv("QWEN_TTS_DIRECT_LINEAR_GRADIENTS") == "1"
+        self.direct_norm_gradients = self.accumulate and os.getenv("QWEN_TTS_DIRECT_NORM_GRADIENTS") == "1"
         with torch.cuda.device(parameters[0].device):
             self.pool = torch.cuda.graph_pool_handle()
             self.stream = torch.cuda.current_stream()
@@ -47,7 +48,10 @@ class GraphWorkspace:
         def into(buffer, index):
             def save(gradient):
                 if self.accumulate:
-                    if self.direct_linear_gradients and gradient.data_ptr() == buffer.data_ptr():
+                    if (
+                        (self.direct_linear_gradients or self.direct_norm_gradients)
+                        and gradient.data_ptr() == buffer.data_ptr()
+                    ):
                         return gradient
                     return store_gradient(buffer, gradient, self.flags, index)
                 return buffer.copy_(gradient)
@@ -154,7 +158,7 @@ class TrainingGraph:
                     function, (*static_inputs, *parameters), num_warmup_iters=1,
                 )
             else:
-                with workspace.redirect_gradients(parameters), graph_linear_destinations(workspace):
+                with workspace.redirect_gradients(parameters), graph_gradient_destinations(workspace):
                     self.callable = torch.cuda.make_graphed_callables(
                         function, (*static_inputs, *parameters), num_warmup_iters=1, pool=workspace.pool,
                     )

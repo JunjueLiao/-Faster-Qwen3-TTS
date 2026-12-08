@@ -10,7 +10,7 @@ from torch import nn
 from torch.nn import functional as F
 
 
-_gradient_destinations = ContextVar("graph_linear_gradient_destinations", default={})
+_gradient_destinations = ContextVar("graph_gradient_destinations", default={})
 
 _CUBLAS_OP_N = 0
 _CUBLAS_OP_T = 1
@@ -68,19 +68,24 @@ def _weight_gradient(input_rows, output_gradient, destination, alpha, beta):
 
 
 @contextmanager
-def graph_linear_destinations(workspace):
+def graph_gradient_destinations(workspace):
     destinations = {}
-    if workspace.direct_linear_gradients:
+    if workspace.direct_linear_gradients or workspace.direct_norm_gradients:
         destinations = {
-            id(parameter): (buffer, workspace.gemm_alpha, workspace.flags[index])
+            id(parameter): (buffer, getattr(workspace, "gemm_alpha", None), workspace.flags[index])
             for index, (parameter, buffer) in enumerate(zip(workspace.parameters, workspace.gradients))
-            if parameter.ndim == 2
+            if (parameter.ndim == 2 and workspace.direct_linear_gradients)
+            or (parameter.ndim == 1 and workspace.direct_norm_gradients)
         }
     token = _gradient_destinations.set(destinations)
     try:
         yield
     finally:
         _gradient_destinations.reset(token)
+
+
+def gradient_destination(parameter):
+    return _gradient_destinations.get().get(id(parameter))
 
 
 class _AccumulatingLinear(torch.autograd.Function):
@@ -103,7 +108,7 @@ class _AccumulatingLinear(torch.autograd.Function):
 
 class GraphLinear(nn.Linear):
     def forward(self, inputs):
-        destination = _gradient_destinations.get().get(id(self.weight))
+        destination = gradient_destination(self.weight)
         if (
             destination is not None and self.bias is None and inputs.is_contiguous()
             and inputs.dtype == self.weight.dtype == torch.bfloat16

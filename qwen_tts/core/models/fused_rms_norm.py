@@ -4,6 +4,9 @@ import torch
 import triton
 import triton.language as tl
 
+from .graph_linear import gradient_destination
+from .norm_weight_gradient import reduce_norm_weight
+
 
 @triton.jit(do_not_specialize=["rows"])
 def _normalize(x, weight, output, rstd, rows, eps: tl.constexpr, cols: tl.constexpr, tile: tl.constexpr):
@@ -57,6 +60,7 @@ class FusedRMSNorm(torch.autograd.Function):
                 x, weight, output, rstd, rows, eps, cols, tile, enable_fp_fusion=False,
             )
         ctx.save_for_backward(x, weight, rstd)
+        ctx.gradient = gradient_destination(weight)
         return output
 
     @staticmethod
@@ -72,4 +76,8 @@ class FusedRMSNorm(torch.autograd.Function):
             _normalize_backward[(blocks,)](
                 x, weight, rstd, grad.contiguous(), dx, partial_dw, rows, cols, tile, enable_fp_fusion=False,
             )
-        return dx, partial_dw.sum(dim=0).to(weight.dtype), None
+        if ctx.gradient is None:
+            dw = partial_dw.sum(dim=0).to(weight.dtype)
+        else:
+            dw, _ = reduce_norm_weight(partial_dw, ctx.gradient)
+        return dx, dw, None
