@@ -323,6 +323,8 @@ class Qwen3TTSSpeakerEncoder(torch.nn.Module):
         ):
             raise ValueError("enc_channels, enc_kernel_sizes and enc_dilations should have same length")
         self.channels = config.enc_channels
+        self.capture_training_forward = os.getenv("QWEN_TTS_SPEAKER_GRAPH") == "1"
+        self._training_forward_graph = None
         self.blocks = nn.ModuleList()
 
         # The initial TDNN layer
@@ -372,6 +374,41 @@ class Qwen3TTSSpeakerEncoder(torch.nn.Module):
         )
 
     def forward(self, hidden_states):
+        if self.capture_training_forward and self.training and hidden_states.is_cuda and not torch.is_grad_enabled():
+            captured = self._graphed_forward(hidden_states)
+            if captured is not None:
+                return captured
+        return self._encode(hidden_states)
+
+    def _graphed_forward(self, hidden_states):
+        signature = (hidden_states.shape, hidden_states.dtype, hidden_states.device)
+        addresses = tuple(parameter.data_ptr() for parameter in self.parameters())
+        stream = torch.cuda.current_stream(hidden_states.device)
+        if self._training_forward_graph is None:
+            with torch.cuda.device(hidden_states.device):
+                static_input = hidden_states.clone()
+                capture_stream = torch.cuda.Stream()
+                with torch.cuda.stream(capture_stream):
+                    capture_stream.wait_stream(stream)
+                    self._encode(static_input)
+                stream.wait_stream(capture_stream)
+
+                graph = torch.cuda.CUDAGraph()
+                with torch.cuda.graph(graph, stream=capture_stream):
+                    static_output = self._encode(static_input)
+            self._training_forward_graph = (signature, addresses, stream, graph, static_input, static_output)
+
+        captured_signature, captured_addresses, captured_stream, graph, static_input, static_output = (
+            self._training_forward_graph
+        )
+        if signature != captured_signature or addresses != captured_addresses or stream != captured_stream:
+            return None
+        static_input.copy_(hidden_states)
+        graph.replay()
+        # The training loop can retain the first embedding for checkpoint save.
+        return static_output.clone()
+
+    def _encode(self, hidden_states):
         # Minimize transpose for efficiency
         hidden_states = hidden_states.transpose(1, 2)
 

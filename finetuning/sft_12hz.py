@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import shutil
+from contextlib import nullcontext
 
 import torch
 from accelerate import Accelerator
@@ -95,7 +96,9 @@ def train():
                     codec_indices = frame_batch * sequence_length + frame_position
                     hidden_indices = frame_batch * (sequence_length - 1) + frame_position
 
-                speaker_embedding = model.speaker_encoder(ref_mels.to(model.device).to(model.dtype)).detach()
+                speaker_context = torch.no_grad() if os.getenv("QWEN_TTS_SPEAKER_GRAPH") == "1" else nullcontext()
+                with speaker_context:
+                    speaker_embedding = model.speaker_encoder(ref_mels.to(model.device).to(model.dtype)).detach()
                 if target_speaker_embedding is None:
                     target_speaker_embedding = speaker_embedding
 
