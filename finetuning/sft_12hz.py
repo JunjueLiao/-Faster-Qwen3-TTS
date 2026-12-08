@@ -157,10 +157,27 @@ def train():
 
                 input_embeddings = input_text_embedding + input_codec_embedding
 
-                for i in range(1, 16):
-                    codec_i_embedding = model.talker.code_predictor.get_input_embeddings()[i - 1](codec_ids[:, :, i])
-                    codec_i_embedding = codec_i_embedding * codec_mask.unsqueeze(-1)
-                    input_embeddings = input_embeddings + codec_i_embedding
+                frame_codec_embeddings = None
+                if prepare_masks and os.getenv("QWEN_TTS_REUSE_CODEC_EMBEDDINGS") == "1":
+                    talker_codec_ids = codec_ids.flatten(0, 1).index_select(0, codec_indices)
+                    flat_embeddings = input_embeddings.flatten(0, 1)
+                    frame_embeddings = flat_embeddings.index_select(0, codec_indices)
+                    # Codec-mask positions are already valid entries of the main codec embedding.
+                    frame_codec_embeddings = [input_codec_embedding.flatten(0, 1).index_select(0, codec_indices)]
+                    for i in range(1, 16):
+                        codec_i_embedding = model.talker.code_predictor.get_input_embeddings()[i - 1](
+                            talker_codec_ids[:, i],
+                        )
+                        frame_codec_embeddings.append(codec_i_embedding)
+                        frame_embeddings = frame_embeddings + codec_i_embedding
+                    input_embeddings = flat_embeddings.index_copy(0, codec_indices, frame_embeddings).view_as(
+                        input_embeddings,
+                    )
+                else:
+                    for i in range(1, 16):
+                        codec_i_embedding = model.talker.code_predictor.get_input_embeddings()[i - 1](codec_ids[:, :, i])
+                        codec_i_embedding = codec_i_embedding * codec_mask.unsqueeze(-1)
+                        input_embeddings = input_embeddings + codec_i_embedding
 
                 only_final_state = os.getenv("QWEN_TTS_LAST_HIDDEN_STATE") == "1"
                 outputs = model.talker(
@@ -177,12 +194,15 @@ def train():
                 hidden_states = outputs.last_hidden_state if only_final_state else outputs.hidden_states[0][-1]
                 if prepare_masks:
                     talker_hidden_states = hidden_states.flatten(0, 1).index_select(0, hidden_indices)
-                    talker_codec_ids = codec_ids.flatten(0, 1).index_select(0, codec_indices)
+                    if frame_codec_embeddings is None:
+                        talker_codec_ids = codec_ids.flatten(0, 1).index_select(0, codec_indices)
                 else:
                     talker_hidden_states = hidden_states[codec_mask[:, :-1]]
                     talker_codec_ids = codec_ids[codec_mask]
 
-                sub_talker_logits, sub_talker_loss = model.talker.forward_sub_talker_finetune(talker_codec_ids, talker_hidden_states)
+                sub_talker_logits, sub_talker_loss = model.talker.forward_sub_talker_finetune(
+                    talker_codec_ids, talker_hidden_states, codec_embeddings=frame_codec_embeddings,
+                )
 
                 loss = outputs.loss + 0.3 * sub_talker_loss
 

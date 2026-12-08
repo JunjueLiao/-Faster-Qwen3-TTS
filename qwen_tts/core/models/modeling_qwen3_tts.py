@@ -1956,7 +1956,7 @@ class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, 
     def get_decoder(self):
         return self.model
     
-    def forward_sub_talker_finetune(self, codec_ids, talker_hidden_states):
+    def forward_sub_talker_finetune(self, codec_ids, talker_hidden_states, codec_embeddings=None):
         assert len(codec_ids.shape) == 2
         assert len(talker_hidden_states.shape) == 2
         assert codec_ids.shape[0] == talker_hidden_states.shape[0]
@@ -1965,11 +1965,12 @@ class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, 
 
         sub_talker_inputs_embeds = [talker_hidden_states.unsqueeze(1)]
 
-        for i in range(self.config.num_code_groups - 1):
-            if i == 0:
-                sub_talker_inputs_embeds.append(self.get_input_embeddings()(codec_ids[:, :1]))
-            else:
+        if codec_embeddings is None:
+            sub_talker_inputs_embeds.append(self.get_input_embeddings()(codec_ids[:, :1]))
+            for i in range(1, self.config.num_code_groups - 1):
                 sub_talker_inputs_embeds.append(self.code_predictor.get_input_embeddings()[i-1](codec_ids[:, i:i+1]))
+        else:
+            sub_talker_inputs_embeds.extend(embedding.unsqueeze(1) for embedding in codec_embeddings[:-1])
         sub_talker_inputs_embeds = torch.cat(sub_talker_inputs_embeds, dim=1)
         
         sub_talker_outputs = self.code_predictor.forward_finetune(inputs_embeds=sub_talker_inputs_embeds,
