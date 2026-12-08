@@ -1,0 +1,1638 @@
+{
+ "status": "INCORRECT",
+ "thresholds_sha256": "1c149f58f16485daf103340d9319a2154ad19d19ca3ac79f9e30a8841a79c295",
+ "errors": [],
+ "exact_failures": [],
+ "violations": [
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.12.post_attention_layernorm.weight",
+   "rel_err": 0.014253155720295708,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.16.post_attention_layernorm.weight",
+   "rel_err": 0.028906506864381176,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.19.self_attn.k_norm.weight",
+   "rel_err": 0.15665208999759148,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.2.input_layernorm.weight",
+   "rel_err": 0.7623201412637339,
+   "gate": 0.015219370174887314
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.2.post_attention_layernorm.weight",
+   "rel_err": 0.0075380780763702705,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.20.self_attn.k_norm.weight",
+   "rel_err": 0.8328048276059438,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.21.post_attention_layernorm.weight",
+   "rel_err": 0.0069280923816841845,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.21.self_attn.k_norm.weight",
+   "rel_err": 0.4199182182287767,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.22.post_attention_layernorm.weight",
+   "rel_err": 0.024631706856008795,
+   "gate": 0.010556445795432341
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.23.input_layernorm.weight",
+   "rel_err": 0.006329113924050633,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.3.self_attn.k_norm.weight",
+   "rel_err": 1.0232890201933018,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.6.post_attention_layernorm.weight",
+   "rel_err": 1.1547209942024967,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.6.self_attn.k_norm.weight",
+   "rel_err": 0.8515019790339659,
+   "gate": 0.017827795114124766
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.7.self_attn.k_norm.weight",
+   "rel_err": 0.8598984702220277,
+   "gate": 0.169502346564353
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "grad/opt#0/model.talker.model.layers.0.self_attn.q_norm.weight",
+   "rel_err": 0.11982981117919697,
+   "gate": 0.08831752799475637
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "loss/m0_total",
+   "rel_err": 0.0036512934639891964,
+   "gate": 0.0002563263947353165
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "loss/talker",
+   "rel_err": 0.002092383433106903,
+   "gate": 0.0008643363776679407
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "loss/total",
+   "rel_err": 0.0017233819667810198,
+   "gate": 0.0008431144181932286
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "loss/update/talker/l2",
+   "rel_err": 0.00015159775583539897,
+   "gate": 0.00014052392982774836
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.0.weight/exp_avg_sq",
+   "rel_err": 2.275882316253253,
+   "gate": 1.136913667200268
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.1.weight/exp_avg_sq",
+   "rel_err": 2.2809441694806774,
+   "gate": 1.1455267105684053
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.10.weight/exp_avg_sq",
+   "rel_err": 2.2750484485665066,
+   "gate": 1.1328796825631104
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.11.weight/exp_avg_sq",
+   "rel_err": 2.2972486798860436,
+   "gate": 1.141777932931161
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.12.weight/exp_avg_sq",
+   "rel_err": 2.2943265752829656,
+   "gate": 1.1334372209273786
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.13.weight/exp_avg_sq",
+   "rel_err": 2.277060487261708,
+   "gate": 1.1398317314296604
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.14.weight/exp_avg_sq",
+   "rel_err": 2.276191405515944,
+   "gate": 1.138396088062204
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.2.weight/exp_avg_sq",
+   "rel_err": 2.260305145461671,
+   "gate": 1.1783829855447334
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.3.weight/exp_avg_sq",
+   "rel_err": 2.2960901528497923,
+   "gate": 1.1553405863973687
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.4.weight/exp_avg_sq",
+   "rel_err": 2.28866576031001,
+   "gate": 1.1405110299772754
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.5.weight/exp_avg_sq",
+   "rel_err": 2.280235868326088,
+   "gate": 1.1364793137220925
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.6.weight/exp_avg_sq",
+   "rel_err": 2.2788775434751725,
+   "gate": 1.129400351128892
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.7.weight/exp_avg_sq",
+   "rel_err": 2.204545121448281,
+   "gate": 1.090127748466312
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.8.weight/exp_avg_sq",
+   "rel_err": 2.289233003733756,
+   "gate": 1.1579755610656024
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.9.weight/exp_avg_sq",
+   "rel_err": 2.2995905413398416,
+   "gate": 1.1144486049566584
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.0.self_attn.q_norm.weight/exp_avg",
+   "rel_err": 0.11898826690665205,
+   "gate": 0.08395325267245554
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.0.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 0.20866887641096973,
+   "gate": 0.16043346945991172
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.1.self_attn.o_proj.weight/exp_avg_sq",
+   "rel_err": 1.419014694195827,
+   "gate": 1.239968098271319
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.11.self_attn.k_norm.weight/exp_avg_sq",
+   "rel_err": 0.6002126481100086,
+   "gate": 0.4437076522876728
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.11.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 0.5148556847756028,
+   "gate": 0.48656856324027664
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.2.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.38067426411077,
+   "gate": 0.3280148076748011
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.2.self_attn.k_norm.weight/exp_avg_sq",
+   "rel_err": 1.3286038555948936,
+   "gate": 0.9372389348335333
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.2.self_attn.k_proj.weight/exp_avg_sq",
+   "rel_err": 1.1006157679000896,
+   "gate": 1.0925301878643252
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.2.self_attn.q_proj.weight/exp_avg_sq",
+   "rel_err": 0.9713483577819855,
+   "gate": 0.8761433287530394
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.6.mlp.up_proj.weight/exp_avg_sq",
+   "rel_err": 0.8939593334599721,
+   "gate": 0.5521479791981277
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.7.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 1.519937835870267,
+   "gate": 1.2070467925650008
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.7.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 1.8288787782775981,
+   "gate": 1.465192117743524
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.7.self_attn.q_proj.weight/exp_avg_sq",
+   "rel_err": 0.6386347111411953,
+   "gate": 0.43443241494780555
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.11.input_layernorm.weight",
+   "rel_err": 0.1893939393939394,
+   "gate": 0.11363636363636365
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.13.post_attention_layernorm.weight",
+   "rel_err": 0.05539974912280415,
+   "gate": 0.03323984947368249
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.15.post_attention_layernorm.weight",
+   "rel_err": 0.6534879820299393,
+   "gate": 0.39151586370522296
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.15.self_attn.k_norm.weight",
+   "rel_err": 0.8419098886082754,
+   "gate": 0.5252257314388903
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.16.input_layernorm.weight",
+   "rel_err": 6.0,
+   "gate": 1.5
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.17.post_attention_layernorm.weight",
+   "rel_err": 1.5092924772385274,
+   "gate": 0.9777168280390295
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.19.post_attention_layernorm.weight",
+   "rel_err": 0.36599316098101725,
+   "gate": 0.10660565168939284
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.20.input_layernorm.weight",
+   "rel_err": 0.7647058823529411,
+   "gate": 0.7058823529411764
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.21.input_layernorm.weight",
+   "rel_err": 0.5,
+   "gate": 0.15000000000000002
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.21.self_attn.k_norm.weight",
+   "rel_err": 0.7412534589928053,
+   "gate": 0.5031413273434897
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.21.self_attn.q_norm.weight",
+   "rel_err": 0.4472135954999579,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.22.post_attention_layernorm.weight",
+   "rel_err": 0.25100132455490626,
+   "gate": 0.12958320192248357
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.23.input_layernorm.weight",
+   "rel_err": 0.02564102564102564,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.23.self_attn.q_norm.weight",
+   "rel_err": 0.7071067811865475,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.25.post_attention_layernorm.weight",
+   "rel_err": 0.15643031768651552,
+   "gate": 0.04479608200736647
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.25.self_attn.k_norm.weight",
+   "rel_err": 0.6226077813826312,
+   "gate": 0.44971901339751685
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.27.self_attn.k_norm.weight",
+   "rel_err": 0.9530461390884708,
+   "gate": 0.1773162373696625
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.3.self_attn.k_norm.weight",
+   "rel_err": 1.2959330649037402,
+   "gate": 0.3756527420083571
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.4.post_attention_layernorm.weight",
+   "rel_err": 0.19162263810703,
+   "gate": 0.09926200445139903
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.5.input_layernorm.weight",
+   "rel_err": 1.0,
+   "gate": 0.6176470588235294
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.5.self_attn.k_norm.weight",
+   "rel_err": 0.3333333333333333,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.6.input_layernorm.weight",
+   "rel_err": 0.24644128311247304,
+   "gate": 0.03394394975106743
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.6.post_attention_layernorm.weight",
+   "rel_err": 1.490900600330679,
+   "gate": 0.17497806984111922
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.6.self_attn.q_norm.weight",
+   "rel_err": 0.5,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.7.post_attention_layernorm.weight",
+   "rel_err": 2.1330974970203154,
+   "gate": 0.9283061784591183
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.7.self_attn.q_norm.weight",
+   "rel_err": 3.0517578124999997e+295,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.8.post_attention_layernorm.weight",
+   "rel_err": 0.6083624759397446,
+   "gate": 0.1556791883964034
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.9.post_attention_layernorm.weight",
+   "rel_err": 0.9825568011240665,
+   "gate": 0.32779814853597733
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.9.self_attn.q_norm.weight",
+   "rel_err": 0.9552486587271398,
+   "gate": 1e-05
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "grad/opt#1/model.talker.model.layers.10.input_layernorm.weight",
+   "rel_err": 0.9405557990221237,
+   "gate": 0.8797432281790427
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "grad/opt#1/model.talker.model.layers.3.self_attn.q_norm.weight",
+   "rel_err": 0.8325621908421721,
+   "gate": 0.5976452177636115
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "grad/opt#1/model.talker.model.layers.7.post_attention_layernorm.weight",
+   "rel_err": 1.972695509195771,
+   "gate": 1.6238617713761552
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "grad/opt#1/model.talker.model.layers.8.input_layernorm.weight",
+   "rel_err": 0.8169311382787677,
+   "gate": 0.645326756186672
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/m1_total",
+   "rel_err": 0.021164627153896852,
+   "gate": 0.005689984158444769
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/m3_total",
+   "rel_err": 0.03257661994280896,
+   "gate": 0.00539545466858087
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/sub_talker",
+   "rel_err": 0.007500718302526879,
+   "gate": 0.002109307711431533
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/talker",
+   "rel_err": 0.013908763480521533,
+   "gate": 0.005114194614332893
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/total",
+   "rel_err": 0.012253283489066645,
+   "gate": 0.0032479792296875205
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/update/code_predictor/l2",
+   "rel_err": 0.0043917024635512164,
+   "gate": 0.0014392633445701021
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.0.weight/exp_avg_sq",
+   "rel_err": 2.30090021447803,
+   "gate": 1.3671515355201018
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.1.weight/exp_avg_sq",
+   "rel_err": 2.3215460483061405,
+   "gate": 1.3378403750687977
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.10.weight/exp_avg_sq",
+   "rel_err": 2.2835201044840874,
+   "gate": 1.3608629406418067
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.11.weight/exp_avg_sq",
+   "rel_err": 2.306366799562416,
+   "gate": 1.349677309261055
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.12.weight/exp_avg_sq",
+   "rel_err": 2.317651028358378,
+   "gate": 1.320618166306749
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.13.weight/exp_avg_sq",
+   "rel_err": 2.301924111178027,
+   "gate": 1.3442328836671729
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.14.weight/exp_avg_sq",
+   "rel_err": 2.3095973277771695,
+   "gate": 1.3435209344111323
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.2.weight/exp_avg_sq",
+   "rel_err": 2.2835038043838356,
+   "gate": 1.3034387318686012
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.3.weight/exp_avg_sq",
+   "rel_err": 2.3248495378961302,
+   "gate": 1.3203228210855327
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.4.weight/exp_avg_sq",
+   "rel_err": 2.317534128550414,
+   "gate": 1.3423188559745514
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.5.weight/exp_avg_sq",
+   "rel_err": 2.3000342240044933,
+   "gate": 1.2924614952874913
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.6.weight/exp_avg_sq",
+   "rel_err": 2.2973280033285683,
+   "gate": 1.3354295799329368
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.7.weight/exp_avg_sq",
+   "rel_err": 2.223263723974024,
+   "gate": 1.252244714998536
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.8.weight/exp_avg_sq",
+   "rel_err": 2.3134411158585984,
+   "gate": 1.329546682317718
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.9.weight/exp_avg_sq",
+   "rel_err": 2.3184605034336365,
+   "gate": 1.3447797475589467
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.1.mlp.gate_proj.weight/exp_avg_sq",
+   "rel_err": 1.4626290660784087,
+   "gate": 1.3664094426821243
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.10.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.6993930961085971,
+   "gate": 0.3160123094056394
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.14.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.8432040932415824,
+   "gate": 0.662468190705879
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.14.post_attention_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.18777067946767703,
+   "gate": 0.17215761221396875
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.16.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 0.9757856001544121,
+   "gate": 0.6260283492617589
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.17.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.9456548816693051,
+   "gate": 0.7831698885041887
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.18.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 9.017188013800528,
+   "gate": 2.365241758845374
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.26.mlp.gate_proj.weight/exp_avg_sq",
+   "rel_err": 1.7984993311945157,
+   "gate": 0.4257467844185534
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.27.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.19090313565732506,
+   "gate": 0.13375328157337457
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.4.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.7285649503336831,
+   "gate": 0.43425730326921597
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.6.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 1.6738125359566751,
+   "gate": 1.2675860630674927
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.7.mlp.down_proj.weight/exp_avg_sq",
+   "rel_err": 1.7864062968765002,
+   "gate": 1.3489700643549096
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.7.mlp.gate_proj.weight/exp_avg_sq",
+   "rel_err": 6.941543117931123,
+   "gate": 2.6921057029418556
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.7.post_attention_layernorm.weight/exp_avg",
+   "rel_err": 1.678852288664001,
+   "gate": 1.5937063182644011
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.7.post_attention_layernorm.weight/exp_avg_sq",
+   "rel_err": 6.304533567729853,
+   "gate": 1.59277181502127
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.8.input_layernorm.weight/exp_avg",
+   "rel_err": 0.7039451646909554,
+   "gate": 0.5558717113816743
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.9.self_attn.k_norm.weight/exp_avg_sq",
+   "rel_err": 5.449161640041996,
+   "gate": 2.6993861285373355
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "out/model.talker#7",
+   "rel_err": 0.04200670100856028,
+   "gate": 0.027143505133790706
+  }
+ ],
+ "arbitration": [],
+ "unresolved": [
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.12.post_attention_layernorm.weight",
+   "rel_err": 0.014253155720295708,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.16.post_attention_layernorm.weight",
+   "rel_err": 0.028906506864381176,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.19.self_attn.k_norm.weight",
+   "rel_err": 0.15665208999759148,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.2.input_layernorm.weight",
+   "rel_err": 0.7623201412637339,
+   "gate": 0.015219370174887314,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.2.post_attention_layernorm.weight",
+   "rel_err": 0.0075380780763702705,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.20.self_attn.k_norm.weight",
+   "rel_err": 0.8328048276059438,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.21.post_attention_layernorm.weight",
+   "rel_err": 0.0069280923816841845,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.21.self_attn.k_norm.weight",
+   "rel_err": 0.4199182182287767,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.22.post_attention_layernorm.weight",
+   "rel_err": 0.024631706856008795,
+   "gate": 0.010556445795432341,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.23.input_layernorm.weight",
+   "rel_err": 0.006329113924050633,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.3.self_attn.k_norm.weight",
+   "rel_err": 1.0232890201933018,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.6.post_attention_layernorm.weight",
+   "rel_err": 1.1547209942024967,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.6.self_attn.k_norm.weight",
+   "rel_err": 0.8515019790339659,
+   "gate": 0.017827795114124766,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.7.self_attn.k_norm.weight",
+   "rel_err": 0.8598984702220277,
+   "gate": 0.169502346564353,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "grad/opt#0/model.talker.model.layers.0.self_attn.q_norm.weight",
+   "rel_err": 0.11982981117919697,
+   "gate": 0.08831752799475637,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "loss/m0_total",
+   "rel_err": 0.0036512934639891964,
+   "gate": 0.0002563263947353165,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "loss/talker",
+   "rel_err": 0.002092383433106903,
+   "gate": 0.0008643363776679407,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "loss/total",
+   "rel_err": 0.0017233819667810198,
+   "gate": 0.0008431144181932286,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "loss/update/talker/l2",
+   "rel_err": 0.00015159775583539897,
+   "gate": 0.00014052392982774836,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.0.weight/exp_avg_sq",
+   "rel_err": 2.275882316253253,
+   "gate": 1.136913667200268,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.1.weight/exp_avg_sq",
+   "rel_err": 2.2809441694806774,
+   "gate": 1.1455267105684053,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.10.weight/exp_avg_sq",
+   "rel_err": 2.2750484485665066,
+   "gate": 1.1328796825631104,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.11.weight/exp_avg_sq",
+   "rel_err": 2.2972486798860436,
+   "gate": 1.141777932931161,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.12.weight/exp_avg_sq",
+   "rel_err": 2.2943265752829656,
+   "gate": 1.1334372209273786,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.13.weight/exp_avg_sq",
+   "rel_err": 2.277060487261708,
+   "gate": 1.1398317314296604,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.14.weight/exp_avg_sq",
+   "rel_err": 2.276191405515944,
+   "gate": 1.138396088062204,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.2.weight/exp_avg_sq",
+   "rel_err": 2.260305145461671,
+   "gate": 1.1783829855447334,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.3.weight/exp_avg_sq",
+   "rel_err": 2.2960901528497923,
+   "gate": 1.1553405863973687,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.4.weight/exp_avg_sq",
+   "rel_err": 2.28866576031001,
+   "gate": 1.1405110299772754,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.5.weight/exp_avg_sq",
+   "rel_err": 2.280235868326088,
+   "gate": 1.1364793137220925,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.6.weight/exp_avg_sq",
+   "rel_err": 2.2788775434751725,
+   "gate": 1.129400351128892,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.7.weight/exp_avg_sq",
+   "rel_err": 2.204545121448281,
+   "gate": 1.090127748466312,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.8.weight/exp_avg_sq",
+   "rel_err": 2.289233003733756,
+   "gate": 1.1579755610656024,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.9.weight/exp_avg_sq",
+   "rel_err": 2.2995905413398416,
+   "gate": 1.1144486049566584,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.0.self_attn.q_norm.weight/exp_avg",
+   "rel_err": 0.11898826690665205,
+   "gate": 0.08395325267245554,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.0.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 0.20866887641096973,
+   "gate": 0.16043346945991172,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.1.self_attn.o_proj.weight/exp_avg_sq",
+   "rel_err": 1.419014694195827,
+   "gate": 1.239968098271319,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.11.self_attn.k_norm.weight/exp_avg_sq",
+   "rel_err": 0.6002126481100086,
+   "gate": 0.4437076522876728,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.11.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 0.5148556847756028,
+   "gate": 0.48656856324027664,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.2.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.38067426411077,
+   "gate": 0.3280148076748011,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.2.self_attn.k_norm.weight/exp_avg_sq",
+   "rel_err": 1.3286038555948936,
+   "gate": 0.9372389348335333,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.2.self_attn.k_proj.weight/exp_avg_sq",
+   "rel_err": 1.1006157679000896,
+   "gate": 1.0925301878643252,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.2.self_attn.q_proj.weight/exp_avg_sq",
+   "rel_err": 0.9713483577819855,
+   "gate": 0.8761433287530394,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.6.mlp.up_proj.weight/exp_avg_sq",
+   "rel_err": 0.8939593334599721,
+   "gate": 0.5521479791981277,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.7.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 1.519937835870267,
+   "gate": 1.2070467925650008,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.7.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 1.8288787782775981,
+   "gate": 1.465192117743524,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s0",
+   "tensor": "optim/opt/model.talker.model.layers.7.self_attn.q_proj.weight/exp_avg_sq",
+   "rel_err": 0.6386347111411953,
+   "gate": 0.43443241494780555,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.11.input_layernorm.weight",
+   "rel_err": 0.1893939393939394,
+   "gate": 0.11363636363636365,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.13.post_attention_layernorm.weight",
+   "rel_err": 0.05539974912280415,
+   "gate": 0.03323984947368249,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.15.post_attention_layernorm.weight",
+   "rel_err": 0.6534879820299393,
+   "gate": 0.39151586370522296,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.15.self_attn.k_norm.weight",
+   "rel_err": 0.8419098886082754,
+   "gate": 0.5252257314388903,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.16.input_layernorm.weight",
+   "rel_err": 6.0,
+   "gate": 1.5,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.17.post_attention_layernorm.weight",
+   "rel_err": 1.5092924772385274,
+   "gate": 0.9777168280390295,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.19.post_attention_layernorm.weight",
+   "rel_err": 0.36599316098101725,
+   "gate": 0.10660565168939284,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.20.input_layernorm.weight",
+   "rel_err": 0.7647058823529411,
+   "gate": 0.7058823529411764,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.21.input_layernorm.weight",
+   "rel_err": 0.5,
+   "gate": 0.15000000000000002,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.21.self_attn.k_norm.weight",
+   "rel_err": 0.7412534589928053,
+   "gate": 0.5031413273434897,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.21.self_attn.q_norm.weight",
+   "rel_err": 0.4472135954999579,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.22.post_attention_layernorm.weight",
+   "rel_err": 0.25100132455490626,
+   "gate": 0.12958320192248357,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.23.input_layernorm.weight",
+   "rel_err": 0.02564102564102564,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.23.self_attn.q_norm.weight",
+   "rel_err": 0.7071067811865475,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.25.post_attention_layernorm.weight",
+   "rel_err": 0.15643031768651552,
+   "gate": 0.04479608200736647,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.25.self_attn.k_norm.weight",
+   "rel_err": 0.6226077813826312,
+   "gate": 0.44971901339751685,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.27.self_attn.k_norm.weight",
+   "rel_err": 0.9530461390884708,
+   "gate": 0.1773162373696625,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.3.self_attn.k_norm.weight",
+   "rel_err": 1.2959330649037402,
+   "gate": 0.3756527420083571,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.4.post_attention_layernorm.weight",
+   "rel_err": 0.19162263810703,
+   "gate": 0.09926200445139903,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.5.input_layernorm.weight",
+   "rel_err": 1.0,
+   "gate": 0.6176470588235294,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.5.self_attn.k_norm.weight",
+   "rel_err": 0.3333333333333333,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.6.input_layernorm.weight",
+   "rel_err": 0.24644128311247304,
+   "gate": 0.03394394975106743,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.6.post_attention_layernorm.weight",
+   "rel_err": 1.490900600330679,
+   "gate": 0.17497806984111922,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.6.self_attn.q_norm.weight",
+   "rel_err": 0.5,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.7.post_attention_layernorm.weight",
+   "rel_err": 2.1330974970203154,
+   "gate": 0.9283061784591183,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.7.self_attn.q_norm.weight",
+   "rel_err": 3.0517578124999997e+295,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.8.post_attention_layernorm.weight",
+   "rel_err": 0.6083624759397446,
+   "gate": 0.1556791883964034,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.9.post_attention_layernorm.weight",
+   "rel_err": 0.9825568011240665,
+   "gate": 0.32779814853597733,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.9.self_attn.q_norm.weight",
+   "rel_err": 0.9552486587271398,
+   "gate": 1e-05,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "grad/opt#1/model.talker.model.layers.10.input_layernorm.weight",
+   "rel_err": 0.9405557990221237,
+   "gate": 0.8797432281790427,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "grad/opt#1/model.talker.model.layers.3.self_attn.q_norm.weight",
+   "rel_err": 0.8325621908421721,
+   "gate": 0.5976452177636115,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "grad/opt#1/model.talker.model.layers.7.post_attention_layernorm.weight",
+   "rel_err": 1.972695509195771,
+   "gate": 1.6238617713761552,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "grad/opt#1/model.talker.model.layers.8.input_layernorm.weight",
+   "rel_err": 0.8169311382787677,
+   "gate": 0.645326756186672,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/m1_total",
+   "rel_err": 0.021164627153896852,
+   "gate": 0.005689984158444769,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/m3_total",
+   "rel_err": 0.03257661994280896,
+   "gate": 0.00539545466858087,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/sub_talker",
+   "rel_err": 0.007500718302526879,
+   "gate": 0.002109307711431533,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/talker",
+   "rel_err": 0.013908763480521533,
+   "gate": 0.005114194614332893,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/total",
+   "rel_err": 0.012253283489066645,
+   "gate": 0.0032479792296875205,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "loss/update/code_predictor/l2",
+   "rel_err": 0.0043917024635512164,
+   "gate": 0.0014392633445701021,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.0.weight/exp_avg_sq",
+   "rel_err": 2.30090021447803,
+   "gate": 1.3671515355201018,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.1.weight/exp_avg_sq",
+   "rel_err": 2.3215460483061405,
+   "gate": 1.3378403750687977,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.10.weight/exp_avg_sq",
+   "rel_err": 2.2835201044840874,
+   "gate": 1.3608629406418067,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.11.weight/exp_avg_sq",
+   "rel_err": 2.306366799562416,
+   "gate": 1.349677309261055,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.12.weight/exp_avg_sq",
+   "rel_err": 2.317651028358378,
+   "gate": 1.320618166306749,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.13.weight/exp_avg_sq",
+   "rel_err": 2.301924111178027,
+   "gate": 1.3442328836671729,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.14.weight/exp_avg_sq",
+   "rel_err": 2.3095973277771695,
+   "gate": 1.3435209344111323,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.2.weight/exp_avg_sq",
+   "rel_err": 2.2835038043838356,
+   "gate": 1.3034387318686012,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.3.weight/exp_avg_sq",
+   "rel_err": 2.3248495378961302,
+   "gate": 1.3203228210855327,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.4.weight/exp_avg_sq",
+   "rel_err": 2.317534128550414,
+   "gate": 1.3423188559745514,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.5.weight/exp_avg_sq",
+   "rel_err": 2.3000342240044933,
+   "gate": 1.2924614952874913,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.6.weight/exp_avg_sq",
+   "rel_err": 2.2973280033285683,
+   "gate": 1.3354295799329368,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.7.weight/exp_avg_sq",
+   "rel_err": 2.223263723974024,
+   "gate": 1.252244714998536,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.8.weight/exp_avg_sq",
+   "rel_err": 2.3134411158585984,
+   "gate": 1.329546682317718,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.code_predictor.model.codec_embedding.9.weight/exp_avg_sq",
+   "rel_err": 2.3184605034336365,
+   "gate": 1.3447797475589467,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.1.mlp.gate_proj.weight/exp_avg_sq",
+   "rel_err": 1.4626290660784087,
+   "gate": 1.3664094426821243,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.10.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.6993930961085971,
+   "gate": 0.3160123094056394,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.14.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.8432040932415824,
+   "gate": 0.662468190705879,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.14.post_attention_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.18777067946767703,
+   "gate": 0.17215761221396875,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.16.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 0.9757856001544121,
+   "gate": 0.6260283492617589,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.17.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.9456548816693051,
+   "gate": 0.7831698885041887,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.18.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 9.017188013800528,
+   "gate": 2.365241758845374,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.26.mlp.gate_proj.weight/exp_avg_sq",
+   "rel_err": 1.7984993311945157,
+   "gate": 0.4257467844185534,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.27.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.19090313565732506,
+   "gate": 0.13375328157337457,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.4.input_layernorm.weight/exp_avg_sq",
+   "rel_err": 0.7285649503336831,
+   "gate": 0.43425730326921597,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.6.self_attn.q_norm.weight/exp_avg_sq",
+   "rel_err": 1.6738125359566751,
+   "gate": 1.2675860630674927,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.7.mlp.down_proj.weight/exp_avg_sq",
+   "rel_err": 1.7864062968765002,
+   "gate": 1.3489700643549096,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.7.mlp.gate_proj.weight/exp_avg_sq",
+   "rel_err": 6.941543117931123,
+   "gate": 2.6921057029418556,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.7.post_attention_layernorm.weight/exp_avg",
+   "rel_err": 1.678852288664001,
+   "gate": 1.5937063182644011,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.7.post_attention_layernorm.weight/exp_avg_sq",
+   "rel_err": 6.304533567729853,
+   "gate": 1.59277181502127,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.8.input_layernorm.weight/exp_avg",
+   "rel_err": 0.7039451646909554,
+   "gate": 0.5558717113816743,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "optim/opt/model.talker.model.layers.9.self_attn.k_norm.weight/exp_avg_sq",
+   "rel_err": 5.449161640041996,
+   "gate": 2.6993861285373355,
+   "arbitration": "no fp64 reference"
+  },
+  {
+   "where": "sft_2step r0 s1",
+   "tensor": "out/model.talker#7",
+   "rel_err": 0.04200670100856028,
+   "gate": 0.027143505133790706,
+   "arbitration": "no fp64 reference"
+  }
+ ],
+ "excluded": {},
+ "dtype_changes": [],
+ "precision_mode_changes": [],
+ "checked": 4200,
+ "bitwise_identical": 1118,
+ "closest": [
+  {
+   "ratio": 3.051757812499999e+300,
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.7.self_attn.q_norm.weight",
+   "rel_err": 3.0517578124999997e+295,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 115472.09942024967,
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.6.post_attention_layernorm.weight",
+   "rel_err": 1.1547209942024967,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 102328.90201933017,
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.3.self_attn.k_norm.weight",
+   "rel_err": 1.0232890201933018,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 95524.86587271397,
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.9.self_attn.q_norm.weight",
+   "rel_err": 0.9552486587271398,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 83280.48276059437,
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.20.self_attn.k_norm.weight",
+   "rel_err": 0.8328048276059438,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 70710.67811865475,
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.23.self_attn.q_norm.weight",
+   "rel_err": 0.7071067811865475,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 49999.99999999999,
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.6.self_attn.q_norm.weight",
+   "rel_err": 0.5,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 44721.35954999579,
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.21.self_attn.q_norm.weight",
+   "rel_err": 0.4472135954999579,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 41991.82182287766,
+   "where": "sft_2step r0 s0",
+   "tensor": "delta/opt#0/model.talker.model.layers.21.self_attn.k_norm.weight",
+   "rel_err": 0.4199182182287767,
+   "gate": 1e-05
+  },
+  {
+   "ratio": 33333.33333333333,
+   "where": "sft_2step r0 s1",
+   "tensor": "delta/opt#1/model.talker.model.layers.5.self_attn.k_norm.weight",
+   "rel_err": 0.3333333333333333,
+   "gate": 1e-05
+  }
+ ],
+ "traced_only_cases": [],
+ "bitwise_trusted": true,
+ "measured_tier": "N1"
+}

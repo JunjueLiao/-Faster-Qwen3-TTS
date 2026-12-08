@@ -1,0 +1,8 @@
+[
+ {
+  "name": "sft_2step",
+  "seed": 10,
+  "steps": 2,
+  "phase": "sft"
+ }
+]

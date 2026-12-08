@@ -1,0 +1,170 @@
+{
+ "schema": "numerics-trajectory-frozen@2",
+ "spec": {
+  "case": {
+   "steps": 32,
+   "phase": "sft"
+  },
+  "note": "32 optimizer steps = one epoch over the fixture (128 micro-steps, every utterance once, every padded length once), from the pretrained Qwen3-TTS-12Hz-1.7B-Base weights; bs=2, grad_accum=4, lr=2e-5; deterministic kernels (strict deterministic algorithms + flash-attention 2 deterministic backward). Exact item over all 32 steps: every recorded loss finite. Endpoints: upstream trains bfloat16 weights and bfloat16 AdamW state without fp32 master weights, so rounding-level differences between two legitimate runs amplify within a few optimizer steps (a reordered sum moves the loss beyond 3 sigma of the seed spread by step 2 on some seeds; lr x 1.02 diverges like a different seed by step ~15). The endpoints therefore read the first optimizer steps, where legitimate variants stay within the seed spread and the learning rate is resolvable: the loss, the talker loss, the code-predictor loss and the pre-clip gradient norm over steps [0, 2); the mean |delta| after the first optimizer step over non-zero weights with |theta0| < 2^-11 (Adam's first update is sign-only, so its size follows lr with a seed spread of 0.3%: lr x 1.02 moves it by more than 11 sigma); and the L2 drift of the talker and of the code predictor over steps [0, 4).",
+  "endpoints": [
+   {
+    "name": "total_loss",
+    "loss": "total",
+    "steps": [
+     0,
+     2
+    ]
+   },
+   {
+    "name": "talker_loss",
+    "loss": "talker",
+    "steps": [
+     0,
+     2
+    ]
+   },
+   {
+    "name": "sub_talker_loss",
+    "loss": "sub_talker",
+    "steps": [
+     0,
+     2
+    ]
+   },
+   {
+    "name": "grad_norm",
+    "loss": "grad_norm",
+    "steps": [
+     0,
+     2
+    ]
+   },
+   {
+    "name": "talker_step0_small_w",
+    "loss": "update/talker/small_w",
+    "steps": [
+     0,
+     1
+    ]
+   },
+   {
+    "name": "talker_update_l2",
+    "loss": "update/talker/l2",
+    "steps": [
+     0,
+     4
+    ]
+   },
+   {
+    "name": "code_predictor_update_l2",
+    "loss": "update/code_predictor/l2",
+    "steps": [
+     0,
+     4
+    ]
+   }
+  ]
+ },
+ "k": 3.0,
+ "reference_seeds": [
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "reference_values": {
+  "10": {
+   "total_loss": 11.797743678092957,
+   "talker_loss": 9.117683172225952,
+   "sub_talker_loss": 8.933534741401672,
+   "grad_norm": 361.0,
+   "talker_step0_small_w": 1.4910819138282135e-05,
+   "talker_update_l2": 0.9791414290125895,
+   "code_predictor_update_l2": 0.3096812245975598
+  },
+  "11": {
+   "total_loss": 12.567068815231323,
+   "talker_loss": 9.808303236961365,
+   "sub_talker_loss": 9.195885300636292,
+   "grad_norm": 516.0,
+   "talker_step0_small_w": 1.4823109454581519e-05,
+   "talker_update_l2": 0.9589472607920299,
+   "code_predictor_update_l2": 0.28972740909090017
+  },
+  "12": {
+   "total_loss": 12.573326706886292,
+   "talker_loss": 9.862290859222412,
+   "sub_talker_loss": 9.036785960197449,
+   "grad_norm": 507.0,
+   "talker_step0_small_w": 1.4882427352742001e-05,
+   "talker_update_l2": 0.9684581253515054,
+   "code_predictor_update_l2": 0.3008662255526911
+  },
+  "13": {
+   "total_loss": 12.076761960983276,
+   "talker_loss": 9.390878021717072,
+   "sub_talker_loss": 8.952946305274963,
+   "grad_norm": 400.0,
+   "talker_step0_small_w": 1.4932462550279006e-05,
+   "talker_update_l2": 0.9742038759960288,
+   "code_predictor_update_l2": 0.3082088933590815
+  },
+  "14": {
+   "total_loss": 11.819317698478699,
+   "talker_loss": 9.13400024175644,
+   "sub_talker_loss": 8.951057195663452,
+   "grad_norm": 360.0,
+   "talker_step0_small_w": 1.4934116676726894e-05,
+   "talker_update_l2": 0.9766771552879479,
+   "code_predictor_update_l2": 0.31138068890480397
+  },
+  "15": {
+   "total_loss": 12.594497442245483,
+   "talker_loss": 9.86371374130249,
+   "sub_talker_loss": 9.102611899375916,
+   "grad_norm": 392.0,
+   "talker_step0_small_w": 1.4930773549914498e-05,
+   "talker_update_l2": 0.965270589136056,
+   "code_predictor_update_l2": 0.2994449897188428
+  }
+ },
+ "endpoints": {
+  "total_loss": {
+   "reference_mean": 12.238119383653006,
+   "sigma_seed": 0.3854708368045589,
+   "delta": 1.1564125104136767
+  },
+  "talker_loss": {
+   "reference_mean": 9.529478212197622,
+   "sigma_seed": 0.3592795664161689,
+   "delta": 1.0778386992485067
+  },
+  "sub_talker_loss": {
+   "reference_mean": 9.028803567091623,
+   "sigma_seed": 0.10421388178883524,
+   "delta": 0.31264164536650574
+  },
+  "grad_norm": {
+   "reference_mean": 422.6666666666667,
+   "sigma_seed": 70.72104825769105,
+   "delta": 212.16314477307316
+  },
+  "talker_step0_small_w": {
+   "reference_mean": 1.4902284787087676e-05,
+   "sigma_seed": 4.352347027340982e-08,
+   "delta": 1.3057041082022945e-07
+  },
+  "talker_update_l2": {
+   "reference_mean": 0.9704497392626928,
+   "sigma_seed": 0.0076356644327286475,
+   "delta": 0.02290699329818594
+  },
+  "code_predictor_update_l2": {
+   "reference_mean": 0.3032182385373132,
+   "sigma_seed": 0.008186260089257557,
+   "delta": 0.02455878026777267
+  }
+ }
+}

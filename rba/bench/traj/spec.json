@@ -1,0 +1,65 @@
+{
+ "case": {
+  "steps": 32,
+  "phase": "sft"
+ },
+ "note": "32 optimizer steps = one epoch over the fixture (128 micro-steps, every utterance once, every padded length once), from the pretrained Qwen3-TTS-12Hz-1.7B-Base weights; bs=2, grad_accum=4, lr=2e-5; deterministic kernels (strict deterministic algorithms + flash-attention 2 deterministic backward). Exact item over all 32 steps: every recorded loss finite. Endpoints: upstream trains bfloat16 weights and bfloat16 AdamW state without fp32 master weights, so rounding-level differences between two legitimate runs amplify within a few optimizer steps (a reordered sum moves the loss beyond 3 sigma of the seed spread by step 2 on some seeds; lr x 1.02 diverges like a different seed by step ~15). The endpoints therefore read the first optimizer steps, where legitimate variants stay within the seed spread and the learning rate is resolvable: the loss, the talker loss, the code-predictor loss and the pre-clip gradient norm over steps [0, 2); the mean |delta| after the first optimizer step over non-zero weights with |theta0| < 2^-11 (Adam's first update is sign-only, so its size follows lr with a seed spread of 0.3%: lr x 1.02 moves it by more than 11 sigma); and the L2 drift of the talker and of the code predictor over steps [0, 4).",
+ "endpoints": [
+  {
+   "name": "total_loss",
+   "loss": "total",
+   "steps": [
+    0,
+    2
+   ]
+  },
+  {
+   "name": "talker_loss",
+   "loss": "talker",
+   "steps": [
+    0,
+    2
+   ]
+  },
+  {
+   "name": "sub_talker_loss",
+   "loss": "sub_talker",
+   "steps": [
+    0,
+    2
+   ]
+  },
+  {
+   "name": "grad_norm",
+   "loss": "grad_norm",
+   "steps": [
+    0,
+    2
+   ]
+  },
+  {
+   "name": "talker_step0_small_w",
+   "loss": "update/talker/small_w",
+   "steps": [
+    0,
+    1
+   ]
+  },
+  {
+   "name": "talker_update_l2",
+   "loss": "update/talker/l2",
+   "steps": [
+    0,
+    4
+   ]
+  },
+  {
+   "name": "code_predictor_update_l2",
+   "loss": "update/code_predictor/l2",
+   "steps": [
+    0,
+    4
+   ]
+  }
+ ]
+}

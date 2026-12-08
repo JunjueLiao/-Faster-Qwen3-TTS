@@ -1,0 +1,440 @@
+{
+ "status": "PASS",
+ "final": true,
+ "n1": false,
+ "quick": false,
+ "skip_timing": false,
+ "tree": "/home/minic/rba/work/rba_runs/qwen3-tts-5x5h-sol/ws/Qwen3-TTS",
+ "config": "switches/round30-direct-norm-gradients.json",
+ "environment": {
+  "QWEN_TTS_FUSED_ADAMW": "1",
+  "QWEN_TTS_FUSED_RMS_NORM": "1",
+  "QWEN_TTS_DENSE_TRAIN_ATTENTION": "1",
+  "QWEN_TTS_FUSED_ROTARY": "1",
+  "QWEN_TTS_PREDICTOR_GRAPH_FRAMES": "144,160,176,192,208,224,240,256,272,288,304,320,336",
+  "QWEN_TTS_TALKER_GRAPH_TOKENS": "160,192,256",
+  "QWEN_TTS_PREPARE_SFT_MASKS": "1",
+  "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+  "QWEN_TTS_NONBLOCKING_BATCHES": "1",
+  "QWEN_TTS_SPEAKER_GRAPH": "1",
+  "QWEN_TTS_ACCUMULATE_IN_GRAPHS": "1",
+  "QWEN_TTS_LAST_HIDDEN_STATE": "1",
+  "QWEN_TTS_PACKED_GRAPH_GRADIENTS": "1",
+  "QWEN_TTS_PACKED_TALKER_TOKENS": "208,224,240,256,272,288,304,320,336,352,368,384,400,416,432,448",
+  "QWEN_TTS_PACK_QKV": "1",
+  "QWEN_TTS_DIRECT_LINEAR_GRADIENTS": "1",
+  "QWEN_TTS_HOST_SFT_MASKS": "1",
+  "QWEN_TTS_FUSED_QK_NORM_ROTARY": "1",
+  "QWEN_TTS_ROW_TEXT_GRADIENTS": "1",
+  "QWEN_TTS_ASYNC_LOSS_LOG": "1",
+  "QWEN_TTS_BATCH_PREDICTOR_HEADS": "1",
+  "QWEN_TTS_REUSE_CODEC_EMBEDDINGS": "1",
+  "QWEN_TTS_DIRECT_NORM_GRADIENTS": "1"
+ },
+ "correctness": {
+  "stage": "statistical",
+  "measured_tier": "N1",
+  "numerics": {
+   "status": "INCORRECT",
+   "measured_tier": "N1",
+   "report": "/home/minic/rba/work/rba_runs/qwen3-tts-5x5h-sol/ws/runs/clawo-final/1208_055536/compare.json",
+   "errors": 0,
+   "exact_failures": [],
+   "bitwise": false,
+   "summary": {
+    "thresholds_sha256": "1c149f58f16485daf103340d9319a2154ad19d19ca3ac79f9e30a8841a79c295",
+    "errors": 0,
+    "exact_failures": 0,
+    "violations": 119,
+    "arbitration": 0,
+    "unresolved": 119,
+    "excluded": 0,
+    "dtype_changes": 0,
+    "precision_mode_changes": 0,
+    "checked": 4200,
+    "bitwise_identical": 1118,
+    "closest": 10,
+    "traced_only_cases": 0,
+    "bitwise_trusted": true
+   }
+  },
+  "trajectory": {
+   "seeds": [
+    10
+   ],
+   "sigma_k": 3.0,
+   "endpoints": {
+    "total_loss": {
+     "state": "within",
+     "mean": 0.04904031753540039,
+     "sigma_seed": 0.3854708368045589,
+     "bound": 1.1564125104136767,
+     "mean_in_sigma": 0.12722186181950976,
+     "diffs": [
+      0.04904031753540039
+     ]
+    },
+    "talker_loss": {
+     "state": "within",
+     "mean": 0.0398249626159668,
+     "sigma_seed": 0.3592795664161689,
+     "bound": 1.0778386992485067,
+     "mean_in_sigma": 0.11084672310541545,
+     "diffs": [
+      0.0398249626159668
+     ]
+    },
+    "sub_talker_loss": {
+     "state": "within",
+     "mean": 0.03071773052215576,
+     "sigma_seed": 0.10421388178883524,
+     "bound": 0.31264164536650574,
+     "mean_in_sigma": 0.29475661010687587,
+     "diffs": [
+      0.03071773052215576
+     ]
+    },
+    "grad_norm": {
+     "state": "within",
+     "mean": 15.0,
+     "sigma_seed": 70.72104825769105,
+     "bound": 212.16314477307316,
+     "mean_in_sigma": 0.21210092850071294,
+     "diffs": [
+      15.0
+     ]
+    },
+    "talker_step0_small_w": {
+     "state": "within",
+     "mean": -9.956543794609234e-08,
+     "sigma_seed": 4.352347027340982e-08,
+     "bound": 1.3057041082022945e-07,
+     "mean_in_sigma": -2.2876263616074923,
+     "diffs": [
+      -9.956543794609234e-08
+     ]
+    },
+    "talker_update_l2": {
+     "state": "within",
+     "mean": -0.0030308033176044136,
+     "sigma_seed": 0.0076356644327286475,
+     "bound": 0.02290699329818594,
+     "mean_in_sigma": -0.39692725424306513,
+     "diffs": [
+      -0.0030308033176044136
+     ]
+    },
+    "code_predictor_update_l2": {
+     "state": "within",
+     "mean": -0.001486313022872665,
+     "sigma_seed": 0.008186260089257557,
+     "bound": 0.02455878026777267,
+     "mean_in_sigma": -0.1815619106486836,
+     "diffs": [
+      -0.001486313022872665
+     ]
+    }
+   },
+   "verdict": "equivalent",
+   "report": "/home/minic/rba/work/rba_runs/qwen3-tts-5x5h-sol/ws/runs/clawo-final/1208_055536/traj_report.json"
+  },
+  "passed": true,
+  "verdict": "equivalent"
+ },
+ "performance": {
+  "mode": "paired_final",
+  "reference_s_per_iteration": 1.0993,
+  "candidate_s_per_iteration": 0.2127,
+  "speedup": 5.1683,
+  "reference_spread": 0.002,
+  "frozen_reference_s_per_iteration": 1.125,
+  "runs": {
+   "ref_a": {
+    "status": "ok",
+    "problems": [],
+    "window_s": [
+     13.332,
+     13.078
+    ],
+    "total_s": 26.41,
+    "iterations_timed": 24,
+    "s_per_iteration": 1.1004,
+    "peak_memory_allocated_gib": 18.01,
+    "peak_memory_reserved_gib": 19.43,
+    "startup_to_first_iteration_s": 10.7,
+    "process_wall_s": 42.3,
+    "window_ratio": 1.0194,
+    "window_ratio_vs_frozen": 0.0065,
+    "run_status": "ok",
+    "wall_s": 42.3,
+    "fingerprint": {
+     "argv": [
+      "python",
+      "timing.py",
+      "--warmup",
+      "4",
+      "--window",
+      "12",
+      "--repeats",
+      "2",
+      "--seed",
+      "10",
+      "--",
+      "--init_model_path",
+      "/home/minic/rba/work/rba_runs/qwen3-tts/assets/models/Qwen3-TTS-12Hz-1.7B-Base",
+      "--output_model_path",
+      "<scratch>/train/output",
+      "--train_jsonl",
+      "/home/minic/rba/work/rba_runs/qwen3-tts/assets/data/train_fixture.jsonl",
+      "--batch_size",
+      "2",
+      "--lr",
+      "2e-05",
+      "--num_epochs",
+      "10",
+      "--speaker_name",
+      "speaker_test"
+     ],
+     "candidate_environment": {},
+     "math_mode": "default",
+     "gpus": [
+      [
+       0,
+       "GPU-235b3bbd-0f2e-15fc-36fb-df9daa503f14"
+      ]
+     ],
+     "compile_cache": "cold (fresh per run)",
+     "instrumentation": "none",
+     "timing_plan": [
+      4,
+      12,
+      2
+     ],
+     "versions": {
+      "python": "3.11.18",
+      "torch": "2.8.0+cu128",
+      "triton": "3.4.0",
+      "transformers": "4.57.3",
+      "accelerate": "1.12.0",
+      "flash_attn": "2.8.3.post2",
+      "librosa": "0.11.0",
+      "soundfile": "0.14.0"
+     }
+    },
+    "log": "/home/minic/rba/work/rba_runs/qwen3-tts-5x5h-sol/ws/runs/clawo-final/1208_055536/timing_ref_a.log"
+   },
+   "cand": {
+    "status": "ok",
+    "problems": [],
+    "window_s": [
+     2.592,
+     2.513
+    ],
+    "total_s": 5.105,
+    "iterations_timed": 24,
+    "s_per_iteration": 0.2127,
+    "peak_memory_allocated_gib": 15.41,
+    "peak_memory_reserved_gib": 19.41,
+    "startup_to_first_iteration_s": 35.7,
+    "process_wall_s": 43.5,
+    "window_ratio": 1.0314,
+    "window_ratio_vs_frozen": 0.0184,
+    "run_status": "ok",
+    "wall_s": 43.5,
+    "fingerprint": {
+     "argv": [
+      "python",
+      "timing.py",
+      "--warmup",
+      "4",
+      "--window",
+      "12",
+      "--repeats",
+      "2",
+      "--seed",
+      "10",
+      "--",
+      "--init_model_path",
+      "/home/minic/rba/work/rba_runs/qwen3-tts/assets/models/Qwen3-TTS-12Hz-1.7B-Base",
+      "--output_model_path",
+      "<scratch>/train/output",
+      "--train_jsonl",
+      "/home/minic/rba/work/rba_runs/qwen3-tts/assets/data/train_fixture.jsonl",
+      "--batch_size",
+      "2",
+      "--lr",
+      "2e-05",
+      "--num_epochs",
+      "10",
+      "--speaker_name",
+      "speaker_test"
+     ],
+     "candidate_environment": {
+      "QWEN_TTS_FUSED_ADAMW": "1",
+      "QWEN_TTS_FUSED_RMS_NORM": "1",
+      "QWEN_TTS_DENSE_TRAIN_ATTENTION": "1",
+      "QWEN_TTS_FUSED_ROTARY": "1",
+      "QWEN_TTS_PREDICTOR_GRAPH_FRAMES": "144,160,176,192,208,224,240,256,272,288,304,320,336",
+      "QWEN_TTS_TALKER_GRAPH_TOKENS": "160,192,256",
+      "QWEN_TTS_PREPARE_SFT_MASKS": "1",
+      "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True",
+      "QWEN_TTS_NONBLOCKING_BATCHES": "1",
+      "QWEN_TTS_SPEAKER_GRAPH": "1",
+      "QWEN_TTS_ACCUMULATE_IN_GRAPHS": "1",
+      "QWEN_TTS_LAST_HIDDEN_STATE": "1",
+      "QWEN_TTS_PACKED_GRAPH_GRADIENTS": "1",
+      "QWEN_TTS_PACKED_TALKER_TOKENS": "208,224,240,256,272,288,304,320,336,352,368,384,400,416,432,448",
+      "QWEN_TTS_PACK_QKV": "1",
+      "QWEN_TTS_DIRECT_LINEAR_GRADIENTS": "1",
+      "QWEN_TTS_HOST_SFT_MASKS": "1",
+      "QWEN_TTS_FUSED_QK_NORM_ROTARY": "1",
+      "QWEN_TTS_ROW_TEXT_GRADIENTS": "1",
+      "QWEN_TTS_ASYNC_LOSS_LOG": "1",
+      "QWEN_TTS_BATCH_PREDICTOR_HEADS": "1",
+      "QWEN_TTS_REUSE_CODEC_EMBEDDINGS": "1",
+      "QWEN_TTS_DIRECT_NORM_GRADIENTS": "1"
+     },
+     "math_mode": "default",
+     "gpus": [
+      [
+       0,
+       "GPU-235b3bbd-0f2e-15fc-36fb-df9daa503f14"
+      ]
+     ],
+     "compile_cache": "cold (fresh per run)",
+     "instrumentation": "none",
+     "timing_plan": [
+      4,
+      12,
+      2
+     ],
+     "versions": {
+      "python": "3.11.18",
+      "torch": "2.8.0+cu128",
+      "triton": "3.4.0",
+      "transformers": "4.57.3",
+      "accelerate": "1.12.0",
+      "flash_attn": "2.8.3.post2",
+      "librosa": "0.11.0",
+      "soundfile": "0.14.0"
+     }
+    },
+    "log": "/home/minic/rba/work/rba_runs/qwen3-tts-5x5h-sol/ws/runs/clawo-final/1208_055536/timing_cand.log"
+   },
+   "ref_b": {
+    "status": "ok",
+    "problems": [],
+    "window_s": [
+     13.17,
+     13.188
+    ],
+    "total_s": 26.358,
+    "iterations_timed": 24,
+    "s_per_iteration": 1.0983,
+    "peak_memory_allocated_gib": 18.01,
+    "peak_memory_reserved_gib": 19.43,
+    "startup_to_first_iteration_s": 10.5,
+    "process_wall_s": 42.1,
+    "window_ratio": 0.9986,
+    "window_ratio_vs_frozen": -0.014,
+    "run_status": "ok",
+    "wall_s": 42.1,
+    "fingerprint": {
+     "argv": [
+      "python",
+      "timing.py",
+      "--warmup",
+      "4",
+      "--window",
+      "12",
+      "--repeats",
+      "2",
+      "--seed",
+      "10",
+      "--",
+      "--init_model_path",
+      "/home/minic/rba/work/rba_runs/qwen3-tts/assets/models/Qwen3-TTS-12Hz-1.7B-Base",
+      "--output_model_path",
+      "<scratch>/train/output",
+      "--train_jsonl",
+      "/home/minic/rba/work/rba_runs/qwen3-tts/assets/data/train_fixture.jsonl",
+      "--batch_size",
+      "2",
+      "--lr",
+      "2e-05",
+      "--num_epochs",
+      "10",
+      "--speaker_name",
+      "speaker_test"
+     ],
+     "candidate_environment": {},
+     "math_mode": "default",
+     "gpus": [
+      [
+       0,
+       "GPU-235b3bbd-0f2e-15fc-36fb-df9daa503f14"
+      ]
+     ],
+     "compile_cache": "cold (fresh per run)",
+     "instrumentation": "none",
+     "timing_plan": [
+      4,
+      12,
+      2
+     ],
+     "versions": {
+      "python": "3.11.18",
+      "torch": "2.8.0+cu128",
+      "triton": "3.4.0",
+      "transformers": "4.57.3",
+      "accelerate": "1.12.0",
+      "flash_attn": "2.8.3.post2",
+      "librosa": "0.11.0",
+      "soundfile": "0.14.0"
+     }
+    },
+    "log": "/home/minic/rba/work/rba_runs/qwen3-tts-5x5h-sol/ws/runs/clawo-final/1208_055536/timing_ref_b.log"
+   }
+  },
+  "fingerprint_diffs": {
+   "cand": [],
+   "ref_b": []
+  },
+  "reference_pair_window_spread": [
+   0.0122,
+   0.0084
+  ],
+  "problems": [],
+  "benefit": {
+   "speedup": 5.1683,
+   "speedup_bar": 1.02,
+   "peak_memory_allocated_gib": 15.41,
+   "reference_peak_memory_allocated_gib": 18.01,
+   "passed": true
+  }
+ },
+ "source_digest": "8e6da44538d647dcae6ad163fa11541a8d865e3076e6d352bbc4121519080dbd",
+ "inputs": [
+  {
+   "when": "start",
+   "ok": true,
+   "mismatches": {},
+   "checked": 13,
+   "seconds": 0.0
+  },
+  {
+   "when": "end",
+   "ok": true,
+   "mismatches": {},
+   "checked": 13,
+   "seconds": 0.0
+  }
+ ],
+ "cost": {
+  "gpu_hours": 0.0855,
+  "gpu_runs": 5,
+  "method": "GPU lock hold time x 1 card(s) (startup, warmup and failed runs included)"
+ },
+ "evaluator_sha256": "6882d328724a33a500f8394aea0c0d21efb7c884679855193facd1d664f82690",
+ "finished": "2026-12-08T06:00:58"
+}
