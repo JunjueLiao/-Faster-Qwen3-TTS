@@ -49,6 +49,7 @@ from .configuration_qwen3_tts import (Qwen3TTSConfig,
                                       Qwen3TTSTalkerCodePredictorConfig,
                                       Qwen3TTSTalkerConfig)
 from .graph_linear import GraphLinear
+from .text_embedding import SFTTextEmbedding
 from .training_graph import GraphWorkspace, TrainingGraph, graph_capacities
 
 logger = logging.get_logger(__name__)
@@ -1605,7 +1606,7 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         self._packed_decoder_graphs = {}
         self._training_graph_output_all = None
         self.codec_embedding = nn.Embedding(config.vocab_size, config.hidden_size)
-        self.text_embedding = nn.Embedding(config.text_vocab_size, config.text_hidden_size)
+        self.text_embedding = SFTTextEmbedding(config.text_vocab_size, config.text_hidden_size)
 
         # Initialize weights and apply final processing
         self.post_init()

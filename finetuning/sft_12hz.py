@@ -107,6 +107,10 @@ def train():
                     ends = query_mask.sum(dim=1, dtype=torch.int32).cumsum(dim=0, dtype=torch.int32)
                     packed_attention = query_indices, torch.cat((ends.new_zeros(1), ends))
 
+                text_row_map = None
+                if os.getenv("QWEN_TTS_ROW_TEXT_GRADIENTS") == "1" and accelerator.num_processes == 1:
+                    text_row_map = torch.unique(batch['input_ids'][:, :, 0], sorted=True, return_inverse=True)
+
                 if os.getenv("QWEN_TTS_HOST_SFT_MASKS") == "1" and batch['input_ids'].device.type == "cpu":
                     from accelerate.utils import send_to_device
 
@@ -116,6 +120,8 @@ def train():
                         codec_indices, hidden_indices, packed_attention = send_to_device(
                             (codec_indices, hidden_indices, packed_attention), device, non_blocking=True,
                         )
+                    if text_row_map is not None:
+                        text_row_map = send_to_device(text_row_map, device, non_blocking=True)
 
                 input_ids = batch['input_ids']
                 codec_ids = batch['codec_ids']
@@ -135,7 +141,12 @@ def train():
                 input_text_ids = input_ids[:, :, 0]
                 input_codec_ids = input_ids[:, :, 1]
 
-                input_text_embedding = model.talker.model.text_embedding(input_text_ids) * text_embedding_mask
+                text_embedding = model.talker.model.text_embedding
+                if text_row_map is None:
+                    input_text_embedding = text_embedding(input_text_ids)
+                else:
+                    input_text_embedding = text_embedding(input_text_ids, text_row_map)
+                input_text_embedding = input_text_embedding * text_embedding_mask
                 input_codec_embedding = model.talker.model.codec_embedding(input_codec_ids) * codec_embedding_mask
                 input_codec_embedding[:, 6, :] = speaker_embedding
 
