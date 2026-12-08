@@ -107,7 +107,7 @@ def train():
                     attention_mask=attention_mask[:, :-1],
                     labels=codec_0_labels[:, 1:],
                     output_hidden_states=True,
-                    use_cache=False if os.getenv("QWEN_TTS_TALKER_GRAPH_TOKENS", "0") != "0" else None,
+                    use_cache=False if model.talker.model.training_graph_tokens else None,
                 )
 
                 hidden_states = outputs.hidden_states[0][-1]
