@@ -699,6 +699,11 @@ def apply_multimodal_rotary_pos_emb(q, k, cos, sin, mrope_section, mrope_interle
     Returns:
         `tuple(torch.Tensor)` comprising of the query and key tensors rotated using the Rotary Position Embedding.
     """
+    cos, sin = _select_multimodal_rotary_values(cos, sin, mrope_section, mrope_interleaved)
+    return apply_rotary_pos_emb(q, k, cos, sin, unsqueeze_dim=unsqueeze_dim)
+
+
+def _select_multimodal_rotary_values(cos, sin, mrope_section, mrope_interleaved):
     if mrope_interleaved:
 
         def apply_interleaved_rope(x, modality_num):
@@ -714,24 +719,32 @@ def apply_multimodal_rotary_pos_emb(q, k, cos, sin, mrope_section, mrope_interle
 
         dim = cos.shape[-1]
         modality_num = len(mrope_section)
-        cos = torch.cat([apply_interleaved_rope(cos[..., : dim // 2], modality_num)] * 2, dim=-1).unsqueeze(
-            unsqueeze_dim
-        )
-        sin = torch.cat([apply_interleaved_rope(sin[..., : dim // 2], modality_num)] * 2, dim=-1).unsqueeze(
-            unsqueeze_dim
-        )
+        cos = torch.cat([apply_interleaved_rope(cos[..., : dim // 2], modality_num)] * 2, dim=-1)
+        sin = torch.cat([apply_interleaved_rope(sin[..., : dim // 2], modality_num)] * 2, dim=-1)
     else:
         mrope_section = mrope_section * 2
-        cos = torch.cat([m[i % 3] for i, m in enumerate(cos.split(mrope_section, dim=-1))], dim=-1).unsqueeze(
-            unsqueeze_dim
-        )
-        sin = torch.cat([m[i % 3] for i, m in enumerate(sin.split(mrope_section, dim=-1))], dim=-1).unsqueeze(
-            unsqueeze_dim
-        )
+        cos = torch.cat([m[i % 3] for i, m in enumerate(cos.split(mrope_section, dim=-1))], dim=-1)
+        sin = torch.cat([m[i % 3] for i, m in enumerate(sin.split(mrope_section, dim=-1))], dim=-1)
+    return cos, sin
 
-    q_embed = (q * cos) + (rotate_half(q) * sin)
-    k_embed = (k * cos) + (rotate_half(k) * sin)
-    return q_embed, k_embed
+
+def _apply_training_rotary(q, k, cos, sin):
+    qb, kb = q.transpose(1, 2), k.transpose(1, 2)
+    if (
+        qb.is_cuda and qb.dtype == kb.dtype == cos.dtype == sin.dtype == torch.bfloat16
+        and qb.device == kb.device == cos.device == sin.device
+        and qb.is_contiguous() and kb.is_contiguous()
+        and qb.shape[:2] == kb.shape[:2] and qb.numel() > 0
+        and qb.shape[-1] == kb.shape[-1] == 128
+        and cos.ndim == 3 and cos.shape == sin.shape and cos.shape[1:] == (qb.shape[1], 128)
+        and cos.shape[0] in (1, qb.shape[0])
+        and not cos.requires_grad and not sin.requires_grad
+    ):
+        from .fused_rotary import FusedRotary
+
+        q_rotated, k_rotated = FusedRotary.apply(qb, kb, cos.contiguous(), sin.contiguous())
+        return q_rotated.transpose(1, 2), k_rotated.transpose(1, 2)
+    return apply_rotary_pos_emb(q, k, cos, sin)
 
 
 class Qwen3TTSTalkerAttention(nn.Module):
@@ -767,6 +780,7 @@ class Qwen3TTSTalkerAttention(nn.Module):
         )  # thus post q_norm does not need reshape
         self.sliding_window = getattr(config, "sliding_window", None)
         self.rope_scaling = config.rope_scaling
+        self.fuse_training_rotary = os.getenv("QWEN_TTS_FUSED_ROTARY") == "1"
 
     def forward(
         self,
@@ -786,9 +800,12 @@ class Qwen3TTSTalkerAttention(nn.Module):
         value_states = self.v_proj(hidden_states).view(hidden_shape).transpose(1, 2)
 
         cos, sin = position_embeddings
-        query_states, key_states = apply_multimodal_rotary_pos_emb(
-            query_states, key_states, cos, sin, self.rope_scaling["mrope_section"], self.rope_scaling["interleaved"]
-        )
+        if self.training and self.fuse_training_rotary and cos.ndim == 3:
+            query_states, key_states = _apply_training_rotary(query_states, key_states, cos, sin)
+        else:
+            query_states, key_states = apply_multimodal_rotary_pos_emb(
+                query_states, key_states, cos, sin, self.rope_scaling["mrope_section"], self.rope_scaling["interleaved"]
+            )
 
         if past_key_values is not None:
             # sin and cos are specific to RoPE models; cache_position needed for the static cache
@@ -929,6 +946,7 @@ class Qwen3TTSAttention(nn.Module):
             self.head_dim, eps=config.rms_norm_eps
         )  # thus post q_norm does not need reshape
         self.sliding_window = config.sliding_window if config.layer_types[layer_idx] == "sliding_attention" else None
+        self.fuse_training_rotary = os.getenv("QWEN_TTS_FUSED_ROTARY") == "1"
 
     def forward(
         self,
@@ -947,7 +965,10 @@ class Qwen3TTSAttention(nn.Module):
         value_states = self.v_proj(hidden_states).view(hidden_shape).transpose(1, 2)
 
         cos, sin = position_embeddings
-        query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin)
+        if self.fuse_training_rotary and self.training:
+            query_states, key_states = _apply_training_rotary(query_states, key_states, cos, sin)
+        else:
+            query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin)
 
         if past_key_values is not None:
             # sin and cos are specific to RoPE models; cache_position needed for the static cache
@@ -1456,6 +1477,7 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         self.rotary_emb = Qwen3TTSTalkerRotaryEmbedding(config)
         self.gradient_checkpointing = False
         self.dense_training_attention = os.getenv("QWEN_TTS_DENSE_TRAIN_ATTENTION") == "1"
+        self.fuse_training_rotary = os.getenv("QWEN_TTS_FUSED_ROTARY") == "1"
         self.codec_embedding = nn.Embedding(config.vocab_size, config.hidden_size)
         self.text_embedding = nn.Embedding(config.text_vocab_size, config.text_hidden_size)
 
@@ -1555,6 +1577,10 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
 
         # create position embeddings to be shared across the decoder layers
         position_embeddings = self.rotary_emb(hidden_states, position_ids)
+        if self.fuse_training_rotary and self.training:
+            position_embeddings = _select_multimodal_rotary_values(
+                *position_embeddings, self.config.rope_scaling["mrope_section"], self.config.rope_scaling["interleaved"],
+            )
 
         # decoder layers
         all_hidden_states = () if output_hidden_states else None
