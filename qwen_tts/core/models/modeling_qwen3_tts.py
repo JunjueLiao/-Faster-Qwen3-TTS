@@ -775,6 +775,7 @@ class Qwen3TTSTalkerAttention(nn.Module):
         attention_mask: Optional[torch.Tensor],
         past_key_values: Optional[Cache] = None,
         cache_position: Optional[torch.LongTensor] = None,
+        padding_queries: Optional[torch.Tensor] = None,
         **kwargs: Unpack[FlashAttentionKwargs],
     ) -> tuple[torch.Tensor, Optional[torch.Tensor], Optional[tuple[torch.Tensor]]]:
         input_shape = hidden_states.shape[:-1]
@@ -798,6 +799,10 @@ class Qwen3TTSTalkerAttention(nn.Module):
         if self.config._attn_implementation != "eager":
             attention_interface = ALL_ATTENTION_FUNCTIONS[self.config._attn_implementation]
 
+        if padding_queries is not None:
+            attention_mask = None
+            kwargs.pop("position_ids", None)
+
         attn_output, attn_weights = attention_interface(
             self,
             query_states,
@@ -810,6 +815,8 @@ class Qwen3TTSTalkerAttention(nn.Module):
             **kwargs,
         )
 
+        if padding_queries is not None:
+            attn_output = attn_output.masked_fill(padding_queries, 0)
         attn_output = attn_output.reshape(*input_shape, -1).contiguous()
         attn_output = self.o_proj(attn_output)
         return attn_output, attn_weights
@@ -1448,6 +1455,7 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         self.norm = Qwen3TTSRMSNorm(config.hidden_size, eps=config.rms_norm_eps)
         self.rotary_emb = Qwen3TTSTalkerRotaryEmbedding(config)
         self.gradient_checkpointing = False
+        self.dense_training_attention = os.getenv("QWEN_TTS_DENSE_TRAIN_ATTENTION") == "1"
         self.codec_embedding = nn.Embedding(config.vocab_size, config.hidden_size)
         self.text_embedding = nn.Embedding(config.text_vocab_size, config.text_hidden_size)
 
@@ -1493,7 +1501,8 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
                 )
                 use_cache = False
 
-        if use_cache and past_key_values is None:
+        is_prefill = past_key_values is None
+        if use_cache and is_prefill:
             past_key_values = DynamicCache()
 
         if inputs_embeds is None:
@@ -1527,6 +1536,21 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
             position_ids=text_position_ids,
         )
 
+        padding_queries = None
+        if (
+            self.dense_training_attention and self.training and is_prefill
+            and not output_attentions and not flash_attn_kwargs
+            and self.config._attn_implementation == "flash_attention_2"
+            and self.config.attention_dropout == 0.0 and self.config.sliding_window is None
+            and causal_mask is not None and causal_mask.shape == inputs_embeds.shape[:2]
+            and inputs_embeds.is_cuda and inputs_embeds.shape[1] > 0
+        ):
+            valid = causal_mask.bool()
+            # With causal attention, a right-padding key follows every valid query.
+            # Zero padded query outputs to reproduce FlashAttention's repadding.
+            if bool(valid[:, 0].all() & ~(valid[:, 1:] & ~valid[:, :-1]).any()):
+                padding_queries = ~valid[:, :, None, None]
+
         hidden_states = inputs_embeds
 
         # create position embeddings to be shared across the decoder layers
@@ -1549,6 +1573,7 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
                 use_cache=use_cache,
                 cache_position=cache_position,
                 position_embeddings=position_embeddings,
+                padding_queries=padding_queries,
                 **flash_attn_kwargs,
             )
 
