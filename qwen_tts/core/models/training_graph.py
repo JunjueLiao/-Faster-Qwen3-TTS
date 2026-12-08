@@ -5,6 +5,8 @@ from contextlib import contextmanager
 
 import torch
 
+from .graph_linear import graph_linear_destinations
+
 
 def graph_capacities(variable):
     value = os.getenv(variable, "0")
@@ -25,11 +27,15 @@ class GraphWorkspace:
             os.getenv("QWEN_TTS_ACCUMULATE_IN_GRAPHS") == "1"
             and all(p.dtype == torch.bfloat16 and p.is_contiguous() for p in parameters)
         )
+        self.direct_linear_gradients = self.accumulate and os.getenv("QWEN_TTS_DIRECT_LINEAR_GRADIENTS") == "1"
         with torch.cuda.device(parameters[0].device):
             self.pool = torch.cuda.graph_pool_handle()
             self.stream = torch.cuda.current_stream()
             self.gradients = tuple(torch.empty_like(parameter) for parameter in parameters)
-            self.flags = torch.zeros(len(parameters), dtype=torch.uint8, device=parameters[0].device) if self.accumulate else None
+            flags_dtype = torch.float32 if self.direct_linear_gradients else torch.uint8
+            self.flags = torch.zeros(len(parameters), dtype=flags_dtype, device=parameters[0].device) if self.accumulate else None
+            if self.direct_linear_gradients:
+                self.gemm_alpha = torch.ones((), dtype=torch.float32, device=parameters[0].device)
         self.busy = False
         self.accumulation_active = False
 
@@ -41,6 +47,8 @@ class GraphWorkspace:
         def into(buffer, index):
             def save(gradient):
                 if self.accumulate:
+                    if self.direct_linear_gradients and gradient.data_ptr() == buffer.data_ptr():
+                        return gradient
                     return store_gradient(buffer, gradient, self.flags, index)
                 return buffer.copy_(gradient)
             return save
@@ -146,7 +154,7 @@ class TrainingGraph:
                     function, (*static_inputs, *parameters), num_warmup_iters=1,
                 )
             else:
-                with workspace.redirect_gradients(parameters):
+                with workspace.redirect_gradients(parameters), graph_linear_destinations(workspace):
                     self.callable = torch.cuda.make_graphed_callables(
                         function, (*static_inputs, *parameters), num_warmup_iters=1, pool=workspace.pool,
                     )
