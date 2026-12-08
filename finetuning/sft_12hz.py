@@ -68,6 +68,11 @@ def train():
 
     for epoch in range(num_epochs):
         for step, batch in enumerate(train_dataloader):
+            if epoch == 0 and step == 0 and model.device.type == "cuda":
+                if os.getenv("QWEN_TTS_FUSED_ADAMW") == "1":
+                    for group in optimizer.param_groups:
+                        group["fused"] = True
+
             with accelerator.accumulate(model):
 
                 input_ids = batch['input_ids']
