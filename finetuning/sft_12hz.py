@@ -76,6 +76,13 @@ def train():
                 if os.getenv("QWEN_TTS_NONBLOCKING_BATCHES") == "1" and hasattr(train_dataloader, "_non_blocking"):
                     # DataLoaderShard prepares the next host batch after enqueuing this transfer.
                     train_dataloader._non_blocking = True
+                if os.getenv("QWEN_TTS_HOST_SFT_MASKS") == "1" and accelerator.num_processes == 1:
+                    from accelerate.data_loader import DataLoaderShard
+
+                    if isinstance(train_dataloader, DataLoaderShard):
+                        # The first batch is already on the device. Place subsequent batches
+                        # after deriving their variable-length indices from the host masks.
+                        train_dataloader.device = None
                 if os.getenv("QWEN_TTS_PACK_QKV") == "1" and accelerator.num_processes == 1:
                     from qwen_tts.core.models.modeling_qwen3_tts import Qwen3TTSAttention, Qwen3TTSTalkerAttention
                     from qwen_tts.core.models.packed_qkv import pack_qkv_weights
@@ -85,6 +92,30 @@ def train():
                             pack_qkv_weights(module)
 
             with accelerator.accumulate(model):
+                prepare_masks = os.getenv("QWEN_TTS_PREPARE_SFT_MASKS") == "1"
+                if prepare_masks:
+                    # The collator reserves the final slot for EOS or padding.
+                    frame_batch, frame_position = batch['codec_mask'].nonzero(as_tuple=True)
+                    sequence_length = batch['codec_mask'].shape[1]
+                    codec_indices = frame_batch * sequence_length + frame_position
+                    hidden_indices = frame_batch * (sequence_length - 1) + frame_position
+
+                packed_attention = None
+                if prepare_masks and model.talker.model.packed_training_graph_tokens:
+                    query_mask = batch['attention_mask'][:, :-1]
+                    query_indices = query_mask.flatten().nonzero().flatten()
+                    ends = query_mask.sum(dim=1, dtype=torch.int32).cumsum(dim=0, dtype=torch.int32)
+                    packed_attention = query_indices, torch.cat((ends.new_zeros(1), ends))
+
+                if os.getenv("QWEN_TTS_HOST_SFT_MASKS") == "1" and batch['input_ids'].device.type == "cpu":
+                    from accelerate.utils import send_to_device
+
+                    device = model.device
+                    batch = send_to_device(batch, device, non_blocking=True)
+                    if prepare_masks:
+                        codec_indices, hidden_indices, packed_attention = send_to_device(
+                            (codec_indices, hidden_indices, packed_attention), device, non_blocking=True,
+                        )
 
                 input_ids = batch['input_ids']
                 codec_ids = batch['codec_ids']
@@ -94,21 +125,6 @@ def train():
                 attention_mask = batch['attention_mask']
                 codec_0_labels = batch['codec_0_labels']
                 codec_mask = batch['codec_mask']
-
-                prepare_masks = os.getenv("QWEN_TTS_PREPARE_SFT_MASKS") == "1"
-                if prepare_masks:
-                    # The collator reserves the final slot for EOS or padding.
-                    frame_batch, frame_position = codec_mask.nonzero(as_tuple=True)
-                    sequence_length = codec_mask.shape[1]
-                    codec_indices = frame_batch * sequence_length + frame_position
-                    hidden_indices = frame_batch * (sequence_length - 1) + frame_position
-
-                packed_attention = None
-                if prepare_masks and model.talker.model.packed_training_graph_tokens:
-                    query_mask = attention_mask[:, :-1]
-                    query_indices = query_mask.flatten().nonzero().flatten()
-                    ends = query_mask.sum(dim=1, dtype=torch.int32).cumsum(dim=0, dtype=torch.int32)
-                    packed_attention = query_indices, torch.cat((ends.new_zeros(1), ends))
 
                 speaker_context = torch.no_grad() if os.getenv("QWEN_TTS_SPEAKER_GRAPH") == "1" else nullcontext()
                 with speaker_context:
