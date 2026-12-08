@@ -84,6 +84,14 @@ def train():
                 codec_0_labels = batch['codec_0_labels']
                 codec_mask = batch['codec_mask']
 
+                prepare_masks = os.getenv("QWEN_TTS_PREPARE_SFT_MASKS") == "1"
+                if prepare_masks:
+                    # The collator reserves the final slot for EOS or padding.
+                    frame_batch, frame_position = codec_mask.nonzero(as_tuple=True)
+                    sequence_length = codec_mask.shape[1]
+                    codec_indices = frame_batch * sequence_length + frame_position
+                    hidden_indices = frame_batch * (sequence_length - 1) + frame_position
+
                 speaker_embedding = model.speaker_encoder(ref_mels.to(model.device).to(model.dtype)).detach()
                 if target_speaker_embedding is None:
                     target_speaker_embedding = speaker_embedding
@@ -108,11 +116,16 @@ def train():
                     labels=codec_0_labels[:, 1:],
                     output_hidden_states=True,
                     use_cache=False if model.talker.model.training_graph_tokens else None,
+                    attention_mask_is_right_padded=prepare_masks,
                 )
 
                 hidden_states = outputs.hidden_states[0][-1]
-                talker_hidden_states = hidden_states[codec_mask[:, :-1]]
-                talker_codec_ids = codec_ids[codec_mask]
+                if prepare_masks:
+                    talker_hidden_states = hidden_states.flatten(0, 1).index_select(0, hidden_indices)
+                    talker_codec_ids = codec_ids.flatten(0, 1).index_select(0, codec_indices)
+                else:
+                    talker_hidden_states = hidden_states[codec_mask[:, :-1]]
+                    talker_codec_ids = codec_ids[codec_mask]
 
                 sub_talker_logits, sub_talker_loss = model.talker.forward_sub_talker_finetune(talker_codec_ids, talker_hidden_states)
 

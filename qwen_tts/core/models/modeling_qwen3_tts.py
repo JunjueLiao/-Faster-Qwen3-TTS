@@ -1553,6 +1553,7 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         output_attentions: Optional[bool] = None,
         output_hidden_states: Optional[bool] = None,
         cache_position: Optional[torch.LongTensor] = None,
+        attention_mask_is_right_padded: bool = False,
         **flash_attn_kwargs: Unpack[FlashAttentionKwargs],
     ) -> BaseModelOutputWithPast:
         output_attentions = output_attentions if output_attentions is not None else self.config.output_attentions
@@ -1596,30 +1597,35 @@ class Qwen3TTSTalkerModel(Qwen3TTSTalkerTextPreTrainedModel):
         else:
             text_position_ids = position_ids[0]
         
-        mask_function = create_causal_mask if self.config.sliding_window is None else create_sliding_window_causal_mask
-        causal_mask = mask_function(
-            config=self.config,
-            input_embeds=inputs_embeds,
-            attention_mask=attention_mask,
-            cache_position=cache_position,
-            past_key_values=past_key_values,
-            position_ids=text_position_ids,
-        )
-
-        padding_queries = None
-        if (
+        dense_prefill = (
             self.dense_training_attention and self.training and is_prefill
             and not output_attentions and not flash_attn_kwargs
             and self.config._attn_implementation == "flash_attention_2"
             and self.config.attention_dropout == 0.0 and self.config.sliding_window is None
-            and causal_mask is not None and causal_mask.shape == inputs_embeds.shape[:2]
             and inputs_embeds.is_cuda and inputs_embeds.shape[1] > 0
+        )
+        padding_queries = None
+        if (
+            dense_prefill and attention_mask_is_right_padded
+            and attention_mask is not None and attention_mask.shape == inputs_embeds.shape[:2]
         ):
-            valid = causal_mask.bool()
-            # With causal attention, a right-padding key follows every valid query.
-            # Zero padded query outputs to reproduce FlashAttention's repadding.
-            if bool(valid[:, 0].all() & ~(valid[:, 1:] & ~valid[:, :-1]).any()):
-                padding_queries = ~valid[:, :, None, None]
+            causal_mask = attention_mask
+            padding_queries = ~causal_mask[:, :, None, None].bool()
+        else:
+            mask_function = create_causal_mask if self.config.sliding_window is None else create_sliding_window_causal_mask
+            causal_mask = mask_function(
+                config=self.config,
+                input_embeds=inputs_embeds,
+                attention_mask=attention_mask,
+                cache_position=cache_position,
+                past_key_values=past_key_values,
+                position_ids=text_position_ids,
+            )
+            if dense_prefill and causal_mask is not None and causal_mask.shape == inputs_embeds.shape[:2]:
+                valid = causal_mask.bool()
+                # A right-padding key follows every valid query in causal attention.
+                if bool(valid[:, 0].all() & ~(valid[:, 1:] & ~valid[:, :-1]).any()):
+                    padding_queries = ~valid[:, :, None, None]
 
         hidden_states = inputs_embeds
 
@@ -1829,6 +1835,7 @@ class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, 
         subtalker_top_p=None,
         subtalker_top_k=None,
         subtalker_temperature=None,
+        attention_mask_is_right_padded=False,
         **kwargs,
     ) -> CausalLMOutputWithPast:
         r"""
@@ -1896,6 +1903,7 @@ class Qwen3TTSTalkerForConditionalGeneration(Qwen3TTSTalkerTextPreTrainedModel, 
             output_attentions=output_attentions,
             output_hidden_states=output_hidden_states,
             cache_position=cache_position,
+            attention_mask_is_right_padded=attention_mask_is_right_padded,
             **kwargs,
         )
 
