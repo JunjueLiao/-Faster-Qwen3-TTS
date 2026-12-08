@@ -1391,10 +1391,25 @@ class Qwen3TTSTalkerCodePredictorModelForConditionalGeneration(Qwen3TTSPreTraine
         )
         hidden_states = outputs.last_hidden_state
 
-        logits = []
-        for i in range(1, self.config.num_code_groups):
-            logits.append(self.lm_head[i-1](hidden_states[:, i]))
-        logits = torch.stack(logits, dim=1)
+        logits = None
+        sizes = getattr(self, "_sft_packed_output_heads", None)
+        if (
+            self.training and sizes and hidden_states.ndim == 3
+            and hidden_states.shape[1] >= self.config.num_code_groups
+            and len(sizes) == self.config.num_code_groups - 1 and len(set(sizes)) == 1
+        ):
+            from .packed_qkv import packed_projection_weight
+
+            weights = packed_projection_weight(self.lm_head, sizes)
+            if weights is not None:
+                inputs = hidden_states[:, 1:self.config.num_code_groups].transpose(0, 1)
+                weights = weights.view(len(sizes), sizes[0], weights.shape[-1])
+                logits = torch.bmm(inputs, weights.transpose(1, 2)).transpose(0, 1).contiguous()
+        if logits is None:
+            logits = torch.stack(
+                [self.lm_head[i - 1](hidden_states[:, i]) for i in range(1, self.config.num_code_groups)],
+                dim=1,
+            )
 
         loss = None
         if labels is not None:

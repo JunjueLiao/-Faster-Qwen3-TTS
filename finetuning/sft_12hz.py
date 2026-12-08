@@ -90,6 +90,11 @@ def train():
                     for module in model.modules():
                         if isinstance(module, (Qwen3TTSAttention, Qwen3TTSTalkerAttention)):
                             pack_qkv_weights(module)
+                if os.getenv("QWEN_TTS_BATCH_PREDICTOR_HEADS") == "1" and accelerator.num_processes == 1:
+                    from qwen_tts.core.models.packed_qkv import pack_projection_weights
+
+                    predictor = model.talker.code_predictor
+                    predictor._sft_packed_output_heads = pack_projection_weights(predictor.lm_head)
 
             with accelerator.accumulate(model):
                 prepare_masks = os.getenv("QWEN_TTS_PREPARE_SFT_MASKS") == "1"
