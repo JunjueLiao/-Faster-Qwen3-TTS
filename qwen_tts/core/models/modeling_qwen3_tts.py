@@ -786,7 +786,7 @@ def _apply_training_rotary(q, k, cos, sin):
     return apply_rotary_pos_emb(q, k, cos, sin)
 
 
-def _attention_qkv(attention, hidden_states):
+def _attention_qkv(attention, hidden_states, cos, sin):
     shape = (*hidden_states.shape[:-1], -1, attention.head_dim)
     if attention.training and getattr(attention, "_sft_packed_qkv", None):
         from .packed_qkv import packed_qkv_projection
@@ -794,15 +794,36 @@ def _attention_qkv(attention, hidden_states):
         packed = packed_qkv_projection(attention, hidden_states)
         if packed is not None:
             query, key, value = packed
+            q_norm, k_norm = attention.q_norm, attention.k_norm
+            if (
+                attention.fuse_training_qk_norm_rotary and attention.fuse_training_rotary
+                and q_norm.fuse_training_norm and k_norm.fuse_training_norm
+                and q_norm.variance_epsilon == k_norm.variance_epsilon
+                and query.ndim == 3 and query.numel() > 0 and query.is_cuda and attention.head_dim == 128
+                and query.dtype == key.dtype == q_norm.weight.dtype == k_norm.weight.dtype
+                == cos.dtype == sin.dtype == torch.bfloat16
+                and cos.device == sin.device == query.device
+                and cos.ndim == 3 and cos.shape == sin.shape and cos.shape[1:] == (query.shape[1], 128)
+                and cos.shape[0] in (1, query.shape[0]) and not cos.requires_grad and not sin.requires_grad
+            ):
+                from .fused_qk_norm_rotary import FusedQKNormRotary
+
+                query, key = FusedQKNormRotary.apply(
+                    query, key, q_norm.weight, k_norm.weight, cos.contiguous(), sin.contiguous(),
+                    q_norm.variance_epsilon,
+                )
+                return query.transpose(1, 2), key.transpose(1, 2), value.view(shape).transpose(1, 2), True
             return (
-                attention.q_norm(query.contiguous().view(shape)).transpose(1, 2),
-                attention.k_norm(key.contiguous().view(shape)).transpose(1, 2),
+                q_norm(query.contiguous().view(shape)).transpose(1, 2),
+                k_norm(key.contiguous().view(shape)).transpose(1, 2),
                 value.view(shape).transpose(1, 2),
+                False,
             )
     return (
         attention.q_norm(attention.q_proj(hidden_states).view(shape)).transpose(1, 2),
         attention.k_norm(attention.k_proj(hidden_states).view(shape)).transpose(1, 2),
         attention.v_proj(hidden_states).view(shape).transpose(1, 2),
+        False,
     )
 
 
@@ -840,6 +861,7 @@ class Qwen3TTSTalkerAttention(nn.Module):
         self.sliding_window = getattr(config, "sliding_window", None)
         self.rope_scaling = config.rope_scaling
         self.fuse_training_rotary = os.getenv("QWEN_TTS_FUSED_ROTARY") == "1"
+        self.fuse_training_qk_norm_rotary = os.getenv("QWEN_TTS_FUSED_QK_NORM_ROTARY") == "1"
 
     def forward(
         self,
@@ -852,15 +874,15 @@ class Qwen3TTSTalkerAttention(nn.Module):
         **kwargs: Unpack[FlashAttentionKwargs],
     ) -> tuple[torch.Tensor, Optional[torch.Tensor], Optional[tuple[torch.Tensor]]]:
         input_shape = hidden_states.shape[:-1]
-        query_states, key_states, value_states = _attention_qkv(self, hidden_states)
-
         cos, sin = position_embeddings
-        if self.training and self.fuse_training_rotary and cos.ndim == 3:
-            query_states, key_states = _apply_training_rotary(query_states, key_states, cos, sin)
-        else:
-            query_states, key_states = apply_multimodal_rotary_pos_emb(
-                query_states, key_states, cos, sin, self.rope_scaling["mrope_section"], self.rope_scaling["interleaved"]
-            )
+        query_states, key_states, value_states, rotated = _attention_qkv(self, hidden_states, cos, sin)
+        if not rotated:
+            if self.training and self.fuse_training_rotary and cos.ndim == 3:
+                query_states, key_states = _apply_training_rotary(query_states, key_states, cos, sin)
+            else:
+                query_states, key_states = apply_multimodal_rotary_pos_emb(
+                    query_states, key_states, cos, sin, self.rope_scaling["mrope_section"], self.rope_scaling["interleaved"]
+                )
 
         if past_key_values is not None:
             # sin and cos are specific to RoPE models; cache_position needed for the static cache
@@ -1002,6 +1024,7 @@ class Qwen3TTSAttention(nn.Module):
         )  # thus post q_norm does not need reshape
         self.sliding_window = config.sliding_window if config.layer_types[layer_idx] == "sliding_attention" else None
         self.fuse_training_rotary = os.getenv("QWEN_TTS_FUSED_ROTARY") == "1"
+        self.fuse_training_qk_norm_rotary = os.getenv("QWEN_TTS_FUSED_QK_NORM_ROTARY") == "1"
 
     def forward(
         self,
@@ -1013,13 +1036,13 @@ class Qwen3TTSAttention(nn.Module):
         **kwargs: Unpack[FlashAttentionKwargs],
     ) -> tuple[torch.Tensor, Optional[torch.Tensor], Optional[tuple[torch.Tensor]]]:
         input_shape = hidden_states.shape[:-1]
-        query_states, key_states, value_states = _attention_qkv(self, hidden_states)
-
         cos, sin = position_embeddings
-        if self.fuse_training_rotary and self.training:
-            query_states, key_states = _apply_training_rotary(query_states, key_states, cos, sin)
-        else:
-            query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin)
+        query_states, key_states, value_states, rotated = _attention_qkv(self, hidden_states, cos, sin)
+        if not rotated:
+            if self.fuse_training_rotary and self.training:
+                query_states, key_states = _apply_training_rotary(query_states, key_states, cos, sin)
+            else:
+                query_states, key_states = apply_rotary_pos_emb(query_states, key_states, cos, sin)
 
         if past_key_values is not None:
             # sin and cos are specific to RoPE models; cache_position needed for the static cache
