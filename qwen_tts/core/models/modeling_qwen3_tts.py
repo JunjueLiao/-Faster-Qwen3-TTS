@@ -1064,6 +1064,8 @@ class Qwen3TTSTalkerCodePredictorModel(Qwen3TTSPreTrainedModel):
         self.norm = Qwen3TTSRMSNorm(config.hidden_size, eps=config.rms_norm_eps)
         self.rotary_emb = Qwen3TTSRotaryEmbedding(config=config)
         self.gradient_checkpointing = False
+        self.finetune_graph_frames = int(os.getenv("QWEN_TTS_PREDICTOR_GRAPH_FRAMES", "0"))
+        self._finetune_graph = None
         self.has_sliding_layers = "sliding_attention" in self.config.layer_types
         self.codec_embedding = nn.ModuleList(
             [nn.Embedding(config.vocab_size, embedding_dim) for _ in range(config.num_code_groups - 1)]
@@ -1078,6 +1080,33 @@ class Qwen3TTSTalkerCodePredictorModel(Qwen3TTSPreTrainedModel):
     def set_input_embeddings(self, value):
         self.embed_tokens = value
 
+    def _graphed_finetune_hidden_states(self, inputs_embeds):
+        from .training_graph import TrainingGraph
+
+        frames = inputs_embeds.shape[0]
+        capacity = self.finetune_graph_frames
+        params = tuple(self.layers.parameters()) + tuple(self.norm.parameters())
+        if not all(parameter.requires_grad and parameter.dtype == inputs_embeds.dtype for parameter in params):
+            return None
+        if self._finetune_graph is None:
+            example = torch.zeros(
+                (capacity, *inputs_embeds.shape[1:]), device=inputs_embeds.device,
+                dtype=inputs_embeds.dtype, requires_grad=True,
+            )
+
+            def run_backbone(embeds, *_parameters):
+                return self.forward(
+                    inputs_embeds=embeds, use_cache=False, output_hidden_states=False, output_attentions=False,
+                ).last_hidden_state
+
+            self._finetune_graph = TrainingGraph(run_backbone, (example,), params)
+
+        # Each codec frame is processed as an independent sequence. Dummy
+        # sequences fill the graph shape and receive zero output gradient.
+        padded = F.pad(inputs_embeds, (0, 0, 0, 0, 0, capacity - frames))
+        result = self._finetune_graph.replay((padded,), params)
+        return result[:frames].clone() if result is not None else None
+
     @can_return_tuple
     def forward(
         self,
@@ -1091,6 +1120,7 @@ class Qwen3TTSTalkerCodePredictorModel(Qwen3TTSPreTrainedModel):
         output_hidden_states=None,
         cache_position=None,
         generation_steps=None,
+        graph_finetune=False,
         **flash_attn_kwargs,
     ) -> BaseModelOutputWithPast:
         if input_ids is not None:
@@ -1100,6 +1130,21 @@ class Qwen3TTSTalkerCodePredictorModel(Qwen3TTSPreTrainedModel):
             output_hidden_states if output_hidden_states is not None else self.config.output_hidden_states
         )
         use_cache = use_cache if use_cache is not None else self.config.use_cache
+
+        if (
+            graph_finetune and self.finetune_graph_frames > 0 and self.training
+            and inputs_embeds is not None and inputs_embeds.is_cuda and inputs_embeds.dtype == torch.bfloat16
+            and inputs_embeds.requires_grad and torch.is_grad_enabled() and not torch.is_autocast_enabled()
+            and inputs_embeds.ndim == 3 and inputs_embeds.shape[1] == self.config.num_code_groups
+            and 0 < inputs_embeds.shape[0] <= self.finetune_graph_frames
+            and attention_mask is None and position_ids is None and cache_position is None
+            and past_key_values is None and not output_attentions and not output_hidden_states and not flash_attn_kwargs
+            and self.config._attn_implementation == "flash_attention_2" and self.config.attention_dropout == 0
+            and not self.gradient_checkpointing and not torch.distributed.is_initialized()
+        ):
+            hidden_states = self._graphed_finetune_hidden_states(inputs_embeds)
+            if hidden_states is not None:
+                return BaseModelOutputWithPast(last_hidden_state=hidden_states)
 
         if (input_ids is None) ^ (inputs_embeds is not None):
             raise ValueError("You must specify exactly one of input_ids or inputs_embeds")
@@ -1231,7 +1276,7 @@ class Qwen3TTSTalkerCodePredictorModelForConditionalGeneration(Qwen3TTSPreTraine
 
     def get_decoder(self):
         return self.model
-    
+
     def forward_finetune(
         self,
         input_ids=None,
@@ -1254,8 +1299,7 @@ class Qwen3TTSTalkerCodePredictorModelForConditionalGeneration(Qwen3TTSPreTraine
 
         inputs_embeds = self.small_to_mtp_projection(inputs_embeds)
 
-        # decoder outputs consists of (dec_features, layer_state, dec_hidden, dec_attn)
-        outputs: BaseModelOutputWithPast = self.model(
+        outputs = self.model(
             input_ids=None,
             attention_mask=attention_mask,
             position_ids=position_ids,
@@ -1265,11 +1309,11 @@ class Qwen3TTSTalkerCodePredictorModelForConditionalGeneration(Qwen3TTSPreTraine
             output_attentions=output_attentions,
             output_hidden_states=output_hidden_states,
             cache_position=cache_position,
+            graph_finetune=True,
             **kwargs,
         )
-
         hidden_states = outputs.last_hidden_state
-        
+
         logits = []
         for i in range(1, self.config.num_code_groups):
             logits.append(self.lm_head[i-1](hidden_states[:, i]))
